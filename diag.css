@@ -1,0 +1,503 @@
+/* ============================================================================
+   NegarKhodro Gen-3 Manual Diag Path — Ice Glass Theme (Matching home.css)
+   Transparent Ice background, frosted glass surfaces (--frost / --edges),
+   luminous blue accents (--accent), and floating glass pill dock.
+   ============================================================================ */
+
+.screen-home .tool.diag {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+.screen-home .tool.diag:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 2px 3px #fff, inset 0 -3px 4px #ffffff90, 0 22px 44px -16px #2356ac5c;
+}
+.screen-home .tool.diag:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.screen-diag {
+  z-index: 5;
+  background: transparent;
+  color: var(--ink);
+  transform-origin: 50% 42%;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+.screen-diag.depth-receded {
+  transform: scale(0.958) translateY(6px);
+  filter: saturate(0.85) brightness(0.94);
+}
+
+/* Header matching .mast in home.css */
+.diag-header {
+  height: clamp(68px, 10vh, 88px);
+  padding: 0 var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.diag-head-right {
+  display: flex;
+  align-items: center;
+}
+.diag-head-right .brand-logo {
+  width: clamp(112px, 11vw, 142px);
+  height: auto;
+}
+.diag-step-title {
+  margin-inline-start: 16px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid #b3cae5;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.diag-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.diag-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 17px;
+  border-radius: 28px;
+  border: 1.5px solid #ffffff;
+  background: var(--frost);
+  backdrop-filter: blur(18px) saturate(1.15);
+  box-shadow: var(--edges);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+.diag-home-btn svg {
+  color: var(--accent);
+}
+.diag-home-btn:hover {
+  transform: translateY(-1px);
+  color: var(--accent);
+}
+
+/* Frosted Breadcrumb + Search Strip */
+.diag-subbar {
+  width: min(calc(100% - var(--gutter) * 2), 1070px);
+  margin: 0 auto 12px;
+  padding: 8px 14px;
+  border-radius: 22px;
+  border: 1.5px solid #ffffff;
+  background: var(--frost);
+  backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow: var(--edges);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.diag-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.diag-crumb-btn {
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 99px;
+  transition: background 0.15s ease;
+}
+.diag-crumb-btn:hover {
+  background: #ffffffb8;
+}
+.diag-crumb-current {
+  font-weight: 800;
+  color: var(--ink);
+  padding: 4px 8px;
+}
+.diag-crumb-sep {
+  color: #8aa5c9;
+  font-size: 14px;
+}
+
+.diag-search-wrap {
+  position: relative;
+  width: 240px;
+  flex-shrink: 0;
+}
+.diag-search-input {
+  width: 100%;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #ffffff;
+  background: #ffffffa8;
+  box-shadow: inset 0 1px 3px rgba(35, 86, 172, 0.08);
+  padding: 0 34px 0 14px;
+  font-size: 12.4px;
+  color: var(--ink);
+  outline: none;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.diag-search-input::placeholder {
+  color: #6b84a6;
+}
+.diag-search-input:focus {
+  background: #ffffffea;
+  box-shadow: 0 0 0 2px rgba(23, 99, 237, 0.22);
+}
+.diag-search-icon {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent);
+  pointer-events: none;
+}
+
+/* Main Ice-Glass Workspace Body */
+.diag-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px var(--gutter) 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.diag-frame-box {
+  width: min(100%, 1070px);
+}
+
+/* Level 1: Category Grid (سواری / موتورسیکلت — matching .tool glass cards!) */
+.diag-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 34px);
+}
+.diag-cat-card {
+  height: clamp(246px, min(46vh, 30vw), 360px);
+  border-radius: clamp(25px, 3vw, 42px);
+  border: 1.5px solid #ffffff;
+  background: var(--frost);
+  backdrop-filter: blur(22px) saturate(1.15);
+  box-shadow: var(--edges);
+  padding: clamp(22px, 2.6vw, 36px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) max-content;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 0;
+  cursor: pointer;
+  text-align: right;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background 0.2s ease;
+}
+.diag-cat-card:hover {
+  transform: translateY(-4px);
+  background: linear-gradient(150deg, #fffffff2, #ffffff98 57%, #ffffffcc);
+  box-shadow: inset 0 2px 3px #fff, inset 0 -3px 4px #ffffff90, 0 22px 46px -16px #2356ac5a;
+}
+.diag-cat-art {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+.diag-cat-art svg {
+  max-width: 82%;
+  max-height: 100%;
+  filter: drop-shadow(0 14px 20px rgba(23, 99, 237, 0.16));
+}
+.diag-cat-label {
+  display: block;
+  font-size: clamp(20px, 2.1vw, 27px);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.diag-cat-sub {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--secondary);
+}
+
+/* Level 2: Brand Grid (4x2 frosted glass tiles) */
+.diag-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 18px);
+}
+.diag-brand-tile {
+  min-height: clamp(138px, 21vh, 174px);
+  border-radius: 26px;
+  border: 1.5px solid #ffffff;
+  background: var(--frost);
+  backdrop-filter: blur(22px) saturate(1.15);
+  box-shadow: var(--edges);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.diag-brand-tile:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(150deg, #fffffff5, #ffffff9e 57%, #ffffffd0);
+  box-shadow: inset 0 2px 3px #fff, 0 18px 36px -14px #2356ac58;
+}
+.diag-brand-emblem {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, #e8f2ff, #c9e1ff);
+  border: 1.5px solid #ffffff;
+  box-shadow: inset 0 2px 4px #ffffff, 0 8px 18px -6px rgba(23, 99, 237, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent);
+}
+.diag-brand-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.diag-brand-count {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--secondary);
+  margin-top: -4px;
+}
+
+/* Level 3..N: Frosted Glass Node Cards */
+.diag-node-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.diag-node-tile {
+  border-radius: 22px;
+  border: 1.5px solid #ffffff;
+  background: var(--frost);
+  backdrop-filter: blur(20px) saturate(1.15);
+  box-shadow: var(--edges);
+  padding: 15px 17px;
+  text-align: right;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.diag-node-tile:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(150deg, #fffffff5, #ffffffa4 57%, #ffffffd8);
+  box-shadow: inset 0 2px 3px #fff, 0 16px 32px -14px #2356ac54;
+}
+.diag-node-name {
+  font-size: 13.8px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.diag-node-en {
+  font-family: var(--font-mono);
+  font-size: 10.8px;
+  color: var(--secondary);
+  opacity: 0.78;
+  margin-top: 3px;
+  direction: ltr;
+  text-align: right;
+}
+.diag-node-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.diag-node-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 13px;
+  background: linear-gradient(150deg, #e8f2ff, #d3e7ff);
+  border: 1px solid #ffffff;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.diag-node-tile.is-leaf .diag-node-icon {
+  background: linear-gradient(150deg, #338cff, #144fe5);
+  color: #ffffff;
+  box-shadow: 0 6px 14px -4px rgba(20, 79, 229, 0.45);
+}
+.diag-node-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: #ffffffb8;
+  border: 1px solid #ffffff;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.diag-node-tile.is-leaf .diag-node-badge {
+  background: linear-gradient(150deg, #338cff, #144fe5);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Pagination Dots */
+.diag-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+.diag-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #ffffffaa;
+  border: 1px solid #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.diag-dot.active {
+  width: 26px;
+  background: linear-gradient(150deg, #338cff, #144fe5);
+  border-color: transparent;
+  box-shadow: 0 3px 8px rgba(20, 79, 229, 0.32);
+}
+
+/* Leaf ECU Operation Frosted Glass Panel */
+.diag-op-panel {
+  width: min(100%, 980px);
+  border-radius: 28px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(150deg, #ffffffeb, #ffffffc4 57%, #ffffffdd);
+  backdrop-filter: blur(24px) saturate(1.15);
+  box-shadow: var(--edges);
+  padding: 22px 24px;
+}
+.diag-op-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d9e6f7;
+  margin-bottom: 16px;
+}
+.diag-op-head h2 {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.diag-op-path {
+  font-size: 11.8px;
+  color: var(--secondary);
+  margin-top: 3px;
+}
+
+/* Floating Ice-Glass Pill Footer Dock (matching .dock in home.css!) */
+.diag-footer {
+  padding: 0 var(--gutter) clamp(16px, 3.6vh, 34px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent;
+}
+.diag-dock-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 100px;
+  border: 1.5px solid #ffffff;
+  background: var(--frost);
+  backdrop-filter: blur(22px) saturate(1.15);
+  box-shadow: var(--edges);
+}
+.diag-nav-btn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 90px;
+  border: none;
+  background: transparent;
+  color: var(--secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.diag-nav-btn:hover:not(:disabled) {
+  background: #ffffffb8;
+  color: var(--ink);
+}
+.diag-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.diag-nav-btn.primary-back {
+  color: #ffffff;
+  background: linear-gradient(150deg, #338cff, #144fe5);
+  box-shadow: inset 0 1px 3px #ffffff5e, 0 6px 12px -4px #2356ab47;
+}
+.diag-nav-btn.primary-back:hover {
+  background: linear-gradient(150deg, #2b82f5, #1045cf);
+  color: #ffffff;
+}
+.diag-page-info {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--secondary);
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+  .diag-brand-grid { grid-template-columns: repeat(2, 1fr); }
+  .diag-node-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .diag-cat-grid { grid-template-columns: 1fr; }
+  .diag-cat-card { height: 190px; }
+  .diag-subbar { flex-direction: column; align-items: stretch; }
+  .diag-search-wrap { width: 100%; }
+  .diag-node-grid { grid-template-columns: 1fr; }
+}

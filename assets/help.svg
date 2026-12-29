@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 166">
+ <defs>
+  <linearGradient id="ear" x2=".8" y2="1"><stop stop-color="#dbc5ff"/><stop offset=".42" stop-color="#9d79ff"/><stop offset="1" stop-color="#6039ea"/></linearGradient>
+  <linearGradient id="band" x2="0" y2="1"><stop stop-color="#c4adff"/><stop offset=".6" stop-color="#8759ff"/><stop offset="1" stop-color="#5724d4"/></linearGradient>
+  <linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#f8f2ff"/><stop offset="1" stop-color="#ccb9ff"/></linearGradient>
+  <filter id="shadow" x="-.5" y="-2" width="2" height="5"><feGaussianBlur stdDeviation="6"/></filter>
+ </defs>
+ <ellipse cx="110" cy="138" rx="56" ry="6" filter="url(#shadow)" fill="#835bfb" opacity=".28"/>
+ <path fill="none" stroke="url(#band)" stroke-width="13" d="M50 94V80a60 53 0 0 1 120 0v12"/>
+ <path fill="none" stroke="#5236c7" stroke-width="3" d="M55 90V81a55 48 0 0 1 110 0v10"/>
+ <path fill="url(#glass)" stroke="#ae98ff" stroke-width="1.1" d="M77 72q0-15 17-15h32q17 0 17 15v12q0 14-17 14h-18l-16 12V98q-15-1-15-15z"/>
+ <g fill="#7540ee"><circle cx="96" cy="78" r="4.25"/><circle cx="110" cy="78" r="4.25"/><circle cx="124" cy="78" r="4.25"/></g>
+ <path fill="none" stroke="#7246e7" stroke-width="6" d="M169 96q0 36-31 36h-24"/>
+ <rect x="100" y="125" width="28" height="14" rx="7" fill="url(#ear)"/>
+ <g id="earpiece"><rect x="38" y="78" width="28" height="39" rx="14" fill="url(#ear)"/>
+ <rect x="49" y="72" width="21" height="49" rx="10" fill="url(#ear)" stroke="#cfbfff"/></g>
+ <use href="#earpiece" transform="translate(220 0) scale(-1 1)"/>
+</svg>

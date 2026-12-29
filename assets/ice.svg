@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x2=".21" y2="1">
+   <stop stop-color="#f6fbff"/>
+   <stop offset=".43" stop-color="#c5e1ff"/>
+   <stop offset=".77" stop-color="#b2d8ff"/>
+   <stop offset="1" stop-color="#ebf6ff"/>
+  </linearGradient>
+  <radialGradient id="glow">
+   <stop stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="a" x1="0" x2="1" y1=".7" y2=".3">
+   <stop stop-color="#41acff"/><stop offset=".22" stop-color="#a4ebff"/>
+   <stop offset=".56" stop-color="#fcffff"/><stop offset=".78" stop-color="#aed6ff"/>
+   <stop offset="1" stop-color="#897cff"/>
+  </linearGradient>
+  <linearGradient id="b" x2="0" y2="1">
+   <stop stop-color="white" stop-opacity=".8"/><stop offset=".4" stop-color="#5ab5ff" stop-opacity=".52"/>
+   <stop offset=".7" stop-color="#d0edff" stop-opacity=".25"/><stop offset="1" stop-color="white" stop-opacity=".25"/>
+  </linearGradient>
+  <linearGradient id="s" x1=".7" x2=".55" y1=".2" y2="1">
+   <stop stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="white" stop-opacity=".07"/>
+   <stop offset=".9" stop-color="#fbfdff" stop-opacity=".97"/>
+  </linearGradient>
+  <linearGradient id="c" x2="1" y2=".34">
+   <stop stop-color="white" stop-opacity=".1"/><stop offset=".32" stop-color="#33beff" stop-opacity=".38"/>
+   <stop offset=".65" stop-color="#708aff" stop-opacity=".63"/><stop offset="1" stop-color="#b0adff" stop-opacity=".33"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1440v900H0z"/>
+ <ellipse cx="550" cy="320" rx="760" ry="420" fill="url(#glow)"/>
+ <g stroke="white" stroke-opacity=".65">
+  <path d="M-50 290Q290 822 775 532T1480 207V960H-50Z" fill="url(#a)" opacity=".72"/>
+  <path d="M-70 385C400 817 825 344 1020 298S1390 315 1510 516L1510 975H-70Z" fill="url(#b)" opacity=".6"/>
+  <path d="M-50 465C370 1070 965 35 1490 357V910H-50Z" fill="url(#c)" opacity=".76"/>
+  <path d="M-50 390C295 948 920 507 1160 432Q1350 382 1480 480V935H-50Z" fill="url(#s)"/>
+  <path d="M-50 544Q211 779 658 665T1470 373" stroke-width="2.2" fill="none" opacity=".8"/>
+  <path d="M-50 600Q95 835 649 673T1480 485V960H-50Z" fill="url(#s)"/>
+  <path d="M-50 690C357 502 1033 1017 1480 485V950H-50Z" fill="url(#s)" opacity=".7"/>
+ </g>
+</svg>

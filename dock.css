@@ -1,0 +1,391 @@
+/* A single non-interactive layer covers the full dashboard below both panes. */
+.docked {--edge-time: .38s cubic-bezier(.23,.48,.22,1)}
+.docked #screenAgent.is-morphing,
+.docked #screenAgent.is-morphing * {pointer-events:none!important}
+.docked #screenAgent.is-morphing.is-opening #btnBackHome {pointer-events:auto!important}
+.docked #agentDepthScrim {
+  pointer-events:none;
+  background:rgb(13 34 68 / var(--home-dim,0));
+  -webkit-backdrop-filter:blur(var(--home-blur,0px));
+  backdrop-filter:blur(var(--home-blur,0px));
+  transition:opacity var(--edge-time),background-color var(--edge-time),backdrop-filter var(--edge-time);
+}
+.docked :is(.tool,.nav-item)[role=button] {cursor:pointer;touch-action:manipulation}
+.docked :is(.tool,.nav-item)[role=button]:is(:focus-visible,:hover) {outline:2px solid #4285e9;outline-offset:1px}
+.docked :is(.tool,.nav-item)[role=button]:active {transform:scale(.97)}
+.home-notice {
+  position:absolute;z-index:26;top:13%;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:94%;text-align:center;
+  pointer-events:none;opacity:0;transition:opacity .15s;
+  background:#14345a;color:white;font-size:13px;border-radius:16px;
+  padding:8px 14px;box-shadow:0 6px 15px #163c7624;
+}
+.home-notice.visible {opacity:1}
+.docked:has(#screenAgent.active) .home-notice {
+  --free:calc(100% - var(--rail) - var(--extra) - 8px);
+  left:calc(var(--free) / 2);
+  max-width:calc(var(--free) - 16px);
+}
+.docked.stacked:has(#screenAgent.active) .home-notice {--free:calc(100% - var(--rail) - 5px)}
+.docked #screenHome {container:dashboard / inline-size}
+.docked :is(#screenDiag,#screenCheckup) {
+  transition:margin-right var(--edge-time);
+}
+.docked :is(#screenHome,#screenDiag,#screenCheckup).beside-agent {
+  margin-right:calc(var(--rail) + var(--extra) + 10px);
+}
+.docked #screenDiag.beside-agent .diag-brand-grid,
+.docked #screenDiag.beside-agent .diag-node-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.docked.stacked :is(#screenHome,#screenDiag,#screenCheckup).beside-agent {margin-right:calc(var(--rail) + 6px)}
+.docked .home-moving .dashboard {overflow:visible}
+/* Keep consistent luminous ice-glass cards in docked mode without tearing down
+   backdrop-filter RenderSurfaces on Tap #1, and pre-warm transform layers! */
+.docked #screenHome :is(.tool,.dock) {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  background:linear-gradient(150deg,#ffffffef,#f2faffb8 57%,#ffffffd6);
+  contain:layout style;
+}
+.docked #screenHome :is(.identity,.link-state,.tool,.illustration,.caption,.arrow,.dock,.nav-item) {
+  transform-origin:0 0;
+  will-change:transform;
+}
+.docked .home-moving :is(.tool,.dock) {overflow:hidden}
+.beside-agent :is(.mast,.dashboard) {--gutter:clamp(7px,4cqw,42px)}
+.beside-agent .tools {width:min(100%,1120px);gap:clamp(10px,1.8cqw,20px)}
+.beside-agent .tool {
+  height:clamp(172px,min(39cqw,44vh),360px);
+  padding:clamp(10px,2cqw,24px);
+  border-radius:clamp(19px,3cqw,34px);
+}
+/* Spacious 2x2 grid for the 4 Home cards whenever sitting beside the docked Assistant */
+@container dashboard (max-width:960px) {
+  .beside-agent:not(.stack-tools) .tools {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-width:780px;
+    gap:clamp(10px,2cqw,18px);
+  }
+  .beside-agent:not(.stack-tools) .tool {
+    height:clamp(150px,min(32vh,34cqw),250px);
+    padding:clamp(12px,2.2cqw,22px);
+    border-radius:clamp(20px,3cqw,30px);
+  }
+}
+.beside-agent .caption h2 {font-size:clamp(13px,2.1cqw,24px)}
+.beside-agent .caption span {font-size:clamp(12px,1.7cqw,16px)}
+.beside-agent .arrow {width:clamp(24px,4cqw,36px);height:auto;aspect-ratio:1;padding:6px}
+.beside-agent .brand-logo {width:clamp(88px,19cqw,148px)}
+.beside-agent .link-state {font-size:clamp(11px,2.3cqw,14px);padding:5px 10px}
+.beside-agent .nav-item {padding-inline:clamp(10px,2.5cqw,24px)}
+.beside-agent.stack-tools .mast {height:clamp(50px,10vh,87px);padding-top:0}
+.beside-agent.stack-tools .identity span {display:none}
+.beside-agent.stack-tools .dashboard {
+  gap:clamp(6px,1.8vh,19px);padding-block:0 clamp(6px,2vh,22px);
+}
+.beside-agent.stack-tools .tools {
+  grid-template-columns:100%;max-width:530px;
+  gap:clamp(6px,1.6vh,18px);
+}
+.beside-agent.stack-tools .tool {
+  height:clamp(54px,14.5vh,124px);padding:4px clamp(6px,3.8cqw,23px);
+  grid-template-rows:100%;grid-template-columns:26% minmax(0,1fr) auto;gap:2.5cqw;
+}
+.beside-agent.stack-tools .illustration {grid-column:1;width:100%;height:100%}
+.beside-agent.stack-tools .arrow {
+  width:clamp(0px,calc(35cqw - 90px),28px);
+  padding:clamp(0px,calc(8cqw - 20px),6px);
+  opacity:clamp(0,calc((100cqw - 275px) / 65px),1);
+}
+.beside-agent.stack-tools .caption h2 {font-size:clamp(12px,3.8cqw,21px)}
+.beside-agent.stack-tools .caption span {font-size:clamp(11px,3.1cqw,15px)}
+.beside-agent.stack-tools .dock {
+  width:min(100%,455px);justify-content:space-around;gap:0;padding:4px;border-radius:22px;
+}
+.beside-agent.stack-tools .nav-item {
+  width:24%;gap:3px;padding:6px 0;flex-direction:column;border-radius:18px;font-size:clamp(10px,3cqw,12px);
+}
+@container dashboard (max-width:340px) {
+  .beside-agent .link-state {display:none}
+  .beside-agent .mast {justify-content:center}
+}
+@container dashboard (max-width:205px) {
+  .beside-agent.stack-tools .caption span {display:none}
+  .beside-agent.stack-tools .nav-item span {font-size:0}
+  .beside-agent.stack-tools .nav-item {min-height:37px;gap:0}
+}
+@media (max-width:699px) and (orientation:portrait) {
+  .beside-agent.stack-tools .tool {
+    grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;
+    height:clamp(80px,18vh,162px);gap:0;text-align:center;padding:6px 3px;
+  }
+  .beside-agent.stack-tools .caption span,.beside-agent.stack-tools .arrow {display:none}
+  .beside-agent.stack-tools .dock {display:grid;grid-template-columns:repeat(2,1fr)}
+  .beside-agent.stack-tools .nav-item {width:100%}
+  .beside-agent.stack-tools .nav-item span {font-size:10px}
+}
+@media (max-height:430px) {
+  .beside-agent.stack-tools .mast {height:39px}
+  .beside-agent.stack-tools .tool {height:clamp(46px,18vh,76px);border-radius:16px}
+  .beside-agent.stack-tools .nav-item {padding-block:2px;gap:1px}
+  .beside-agent.stack-tools .caption span {display:none}
+}
+/* Keep the start and end of the animation fully reachable on short screens. */
+@media (max-height:545px) {
+  .docked #screenHome:not(.beside-agent) .mast {height:51px;padding-top:5px}
+  .docked #screenHome:not(.beside-agent) .dashboard {gap:6px;padding-block:0 6px}
+  .docked #screenHome:not(.beside-agent) .nav-item {padding-block:5px}
+  .docked #screenHome:not(.beside-agent) .tools {gap:8px}
+  .docked #screenHome:not(.beside-agent) .tool {height:clamp(48px,19vh,98px)}
+}
+@media (min-width:540px) and (max-height:545px) {
+  .docked #screenHome:not(.beside-agent) .tools {
+    width:min(100%,1000px);grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .docked #screenHome:not(.beside-agent) .tool {
+    height:clamp(135px,47vh,244px);grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:minmax(0,1fr) auto;gap:4px;padding:10px;
+  }
+  .docked #screenHome:not(.beside-agent) .illustration {grid-column:span 2;width:100%;height:100%}
+  .docked #screenHome:not(.beside-agent) .caption h2 {font-size:clamp(12px,2.1vw,17px)}
+  .docked #screenHome:not(.beside-agent) .caption span {font-size:11px}
+  .docked #screenHome:not(.beside-agent) .arrow {width:23px;height:23px;padding:5px}
+}
+/* Pre-mount #screenAgent.with-explorer so container queries, fonts, and GPU layers
+   are already laid out before Tap #1 (zero display:none -> flex stall!). */
+.docked #screenAgent.with-explorer {
+  display:flex;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  contain:layout style;
+  will-change:opacity;
+}
+.docked #screenAgent.with-explorer.active {
+  visibility:visible;
+  opacity:1;
+  pointer-events:auto;
+}
+#screenAgent.with-explorer {
+  top:28px; bottom:8px; right:8px; left:auto;
+  max-width:none;
+  width:calc(var(--rail) + var(--extra));
+  flex-direction:row;
+  margin:0;
+  background:transparent;
+  border:0;
+  border-radius:26px;
+  box-shadow:0 12px 38px -12px #163c7661,0 2px 6px #284d8214;
+  transition:width var(--edge-time),height var(--edge-time);
+}
+#screenAgent.with-explorer::after {display:none}
+#assistantDock {
+  flex:none;
+  width:var(--rail);
+  display:flex;
+  flex-direction:column;
+  container:rail / size;
+  background:linear-gradient(155deg,#eff9ff,#d6eaff);
+  border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #fff,0 0 20px #2c589119;
+  z-index:1;
+}
+#assistantDock .agent-topbar {
+  padding:12px 14px 6px;min-height:56px;
+  grid-template-columns:1fr auto 1fr;gap:4px;
+}
+#assistantDock .agent-top-left {gap:6px}
+#assistantDock :is(#btnBackHome,#showDetails,#btnNewChat),#foldDetails {
+  display:flex;align-items:center;justify-content:center;flex:none;
+  width:38px;height:38px;min-height:0;
+  border:1px solid #fff;background:#ffffffb8;
+  color:var(--primary);cursor:pointer;
+  border-radius:50%;padding:0;font-size:0;gap:0;
+  transition:background .16s, color .16s;
+}
+#assistantDock #btnBackHome svg {color:inherit}
+#assistantDock #btnBackHome:hover {color:#b32647;background:#fff2f5}
+#assistantDock #showDetails:hover,#foldDetails:hover {background:#fff}
+#assistantDock [hidden],#showDetails[hidden],#screenAgent:not(.in-session) #btnNewChat,
+#agentDetails [hidden],#showDetails:not([hidden]) + #busChip {display:none!important}
+#assistantDock .agent-brand-divider {display:none}
+#screenAgent.in-session #assistantDock .agent-topbar {display:flex;justify-content:space-between}
+#screenAgent.in-session #assistantDock .agent-top-right {flex:1;gap:10px}
+#screenAgent.in-session #assistantDock .agent-title-block {display:flex}
+#screenAgent.in-session #assistantDock .agent-title-block h1 {font-size:14px}
+#screenAgent.in-session #busChip {display:none}
+#screenAgent.in-session #assistantDock .agent-workspace {
+  display:flex;overflow:hidden;padding:7px 10px 10px;
+}
+#screenAgent.in-session .chat-column {flex:1;border-radius:20px}
+#assistantDock .chat-feed {padding:12px}
+#assistantDock .chat-composer {min-width:0}
+#assistantDock .composer-input {min-width:0}
+#assistantDock #voiceSheet {max-height:49cqh}
+
+@container rail (max-width: 470px) {
+  #assistantDock #busChip {display:none}
+  #assistantDock .agent-topbar {padding-inline:10px}
+  #assistantDock .agent-workspace {padding:4px clamp(9px,4cqw,20px) 15px}
+  #assistantDock .agent-topbar #assistantTabs button {padding-inline:clamp(7px,3cqw,15px)}
+  #assistantDock .chat-composer .composer-bar {gap:4px;padding:5px}
+  #assistantDock .chat-composer .composer-input {font-size:13px;padding:0}
+  #assistantDock .chat-composer .composer-bar button {width:37px;height:37px;flex:none}
+  #assistantDock .chat-feed {padding:9px}
+  #assistantDock .bubble {max-width:100%;padding:10px 12px;font-size:13px;overflow-wrap:anywhere}
+  #assistantDock .chat-feed .q-btn {white-space:normal}
+  #assistantDock .chat-composer {padding:0}
+  .in-session #assistantDock .chat-composer {padding:6px}
+}
+@container rail (max-width: 335px) {
+  #assistantDock .agent-topbar {padding-inline:7px}
+  #assistantDock #assistantTabs button {font-size:12px;height:32px}
+  #assistantDock #assistantTabs svg {display:none}
+  #assistantDock .agent-topbar #btnBackHome,#assistantDock .agent-topbar #showDetails,
+  #assistantDock .agent-topbar #btnNewChat {width:34px;height:34px}
+  #assistantDock .agent-title-block h1,#assistantDock .agent-sub {display:none}
+  .in-session #assistantDock .agent-topbar #busChip {display:flex;font-size:11px}
+  #assistantDock .chat-composer .composer-input {font-size:12px}
+  #assistantDock #ideasList button {gap:4px}
+  #assistantDock #ideasList .task-title strong {font-size:12px}
+  #assistantDock #ideasList .task-arrow {display:none}
+  #assistantDock .scan-label {gap:3px;padding:3px 4px;line-height:1.35}
+  #assistantDock .scan-label strong {font-size:11px}
+  #assistantDock .map-number {width:18px;height:18px;font-size:11px}
+}
+@container rail (max-height:610px) {
+  #assistantDock .agent-topbar {padding-block:6px 3px;min-height:45px}
+  #assistantDock .agent-workspace {padding-block:0 9px}
+  #assistantDock #voiceOrb {width:clamp(75px,21cqh,122px);margin:12px 0}
+  #assistantDock .hello {font-size:clamp(14px,5.3cqw,20px)}
+  #assistantDock .hello span {display:inline;margin-left:4px;font-size:inherit}
+  #assistantDock .ideas {margin-top:5px}
+  #assistantDock .ideas h3,#assistantDock #moreIdeas {font-size:12px}
+  #assistantDock #moreIdeas {padding:4px}
+  #assistantDock #ideasList button {padding-block:3px}
+  #assistantDock .chat-column {min-height:345px;gap:3px}
+  #assistantDock .scan-heading {min-height:26px}
+  #assistantDock #wholeCar {padding-block:1px;font-size:12px}
+  #assistantDock #scanStage {--list-height:clamp(117px,27cqh,150px)}
+  #assistantDock .detail #scanStage {--list-height:clamp(74px,18cqh,99px)}
+  #assistantDock #scanLabels {gap:4px}
+  #assistantDock #inspection {padding:4px;gap:3px}
+  #assistantDock #componentNote {font-size:11px}
+  #assistantDock #runInspection {min-height:34px;padding:4px;font-size:12px}
+  .details-open #assistantDock #componentNote {display:none}
+}
+
+/* Details have their own scroll position. The outer edge is the resize handle. */
+.docked #agentDetails {
+  display:flex;
+  position:relative;
+  flex:1;
+  container:results / inline-size;
+  min-width:0;
+  margin-right:-26px;
+  padding-right:26px;
+  padding-left:13px;
+  background:transparent;
+  isolation:isolate;
+  border:0;
+  box-shadow:inset 0 0 0 1px #ffffffed;
+  border-radius:26px 0 0 26px;
+  transition:opacity .2s;
+}
+/* The glass itself keeps the same tint and texture at every width. */
+.docked #agentDetails::before {
+  content:"";
+  position:absolute;inset:0;z-index:-1;
+  pointer-events:none;border-radius:inherit;
+  background:linear-gradient(140deg,#f4fbff94,#e0f1ff68 55%,#cbe4ff60);
+  -webkit-backdrop-filter:blur(12px) saturate(1.15);
+  backdrop-filter:blur(12px) saturate(1.15);
+}
+#agentDetails[inert] {opacity:0;pointer-events:none}
+#agentDetails[inert]::before {display:none}
+#agentDetails .details-bar {
+  display:flex;align-items:center;justify-content:space-between;
+  flex:none;gap:6px;
+  padding:13px 15px 7px 9px;
+}
+#detailsTitle {font-size:clamp(15px,4.6cqw,19px);font-weight:750}
+#sizeGrip {
+  position:absolute;z-index:5;inset:0 auto 0 0;width:22px;
+  cursor:ew-resize;touch-action:none;
+  display:grid;place-items:center;
+  user-select:none;
+}
+#sizeGrip::after {
+  content:"";width:5px;height:54px;
+  border-radius:6px;background:#668ab6;
+  box-shadow:0 0 0 4px #ffffffa6;
+}
+#sizeGrip:hover::after,#sizeGrip:focus-visible::after,.resizing #sizeGrip::after {background:#1364ee;box-shadow:0 0 0 5px #448aff2b}
+#sizeGrip:focus-visible {outline:none}
+.resizing {user-select:none;cursor:ew-resize}
+.resizing #screenAgent.with-explorer,.resizing #agentDetails,.resizing #agentDepthScrim,.resizing #screenDiag,.resizing #screenCheckup {transition:none}
+#partsGuide,#agentDetails #stageContent {
+  flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:10px 14px 18px 11px;scrollbar-width:thin;
+}
+#partsGuide {display:flex;flex-direction:column;justify-content:safe center;gap:clamp(8px,2vh,18px)}
+#partsGuide button {
+  text-align:right;
+  display:flex;align-items:center;gap:12px;flex:none;
+  background:linear-gradient(145deg,#ffffffef,#ffffff99);
+  box-shadow:0 6px 18px -10px #19488946;
+  border:1px solid white;
+  border-radius:20px;padding:clamp(10px,4cqw,18px);
+  font-size:clamp(12px,3.55cqw,15px);line-height:1.85;color:#466180;cursor:pointer;
+  transition:background .18s,box-shadow .18s;
+}
+#partsGuide button:hover {background:#fff}
+#partsGuide button[aria-pressed=true] {background:#fff;box-shadow:0 0 0 2px #2979eb,0 8px 18px -10px #19488946}
+#partsGuide strong {display:flex;align-items:center;gap:7px;font-size:1.16em;color:var(--copy);margin-bottom:3px}
+#partsGuide .map-number {display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e2eeff;color:#185ebf;font-size:13px}
+#partsGuide [aria-pressed=true] .map-number {background:#2368ec;color:white}
+.part-thumb {
+  flex:none;width:clamp(54px,21cqw,100px);aspect-ratio:1;border-radius:15px;
+  background:#e9f4ff url(assets/subsystems.png) no-repeat;
+  background-size:600% 400%;
+}
+#agentDetails .stage-scroll > * {flex-shrink:0;max-width:100%;overflow-wrap:anywhere}
+@container results (max-width:550px) {
+  #stageContent :is(.lambda-eng-grid,.multi-param-grid,.metrics-row) {grid-template-columns:100%}
+  #stageContent :is(.lambda-kpi-strip,.cyl-grid) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #stageContent .card {padding:12px}
+  #stageContent .card-head {flex-wrap:wrap;gap:6px}
+  #stageContent .card-head h3 {font-size:13px;flex:1 1 190px}
+  #stageContent .tag {flex:none;white-space:nowrap;padding:3px 7px}
+  #stageContent .live-p-card {min-width:0}
+  #stageContent .live-p-head,#stageContent .live-p-range {flex-wrap:wrap;gap:4px}
+}
+@container results (max-width:320px) {
+  #partsGuide button {gap:7px}
+  .part-thumb {display:none}
+  #stageContent .ind-grid {grid-template-columns:100%}
+  #stageContent .card {padding:8px}
+  #stageContent #multiParamGrid {order:-1}
+  #stageContent .live-p-card {padding:8px}
+  #stageContent .live-p-val {font-size:16px}
+  #stageContent .live-p-canvas {height:118px}
+  #stageContent .param-pill-btn {padding:4px 7px}
+}
+.stacked #screenAgent.with-explorer {
+  flex-direction:column;right:5px;width:var(--rail);
+  height:calc(var(--rail-height) + var(--extra));
+  bottom:auto;border-radius:20px;
+}
+.stacked #assistantDock {height:var(--rail-height)}
+.stacked #agentDetails {
+  margin:-20px 0 0;padding:20px 0 12px;
+  border-radius:0 0 20px 20px;
+}
+.stacked #agentDetails .details-bar {padding:5px 12px 0}
+.stacked #foldDetails svg {transform:rotate(-90deg)}
+.stacked #sizeGrip {inset:auto 0 0;width:100%;height:22px;cursor:ns-resize}
+.stacked #sizeGrip::after {width:48px;height:5px}
+@media (prefers-reduced-motion:reduce) {
+  .docked #screenAgent.with-explorer,.docked #agentDetails,.docked #agentDepthScrim {transition:none}
+}

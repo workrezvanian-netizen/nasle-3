@@ -1,0 +1,149 @@
+/* ============================================================================
+   NegarKhodro Gen-3 Diag PWA Standalone & Install UI Styles (Ice Glass Theme)
+   ============================================================================ */
+
+/* Respect notched mobile/tablet safe areas when running installed standalone */
+@media (display-mode: standalone) {
+  .tablet-screen {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .android-statusbar {
+    display: none;
+  }
+}
+
+.mast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pwa-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 15px;
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(150deg, #338cff, #144fe5);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 8px 20px -6px rgba(20, 79, 229, 0.45);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  animation: pwaBtnPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pwa-install-btn[hidden] {
+  display: none !important;
+}
+.pwa-install-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 12px 24px -6px rgba(20, 79, 229, 0.55);
+}
+.pwa-install-btn:active {
+  transform: scale(0.97);
+}
+.pwa-install-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+@keyframes pwaBtnPop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.94); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* iOS / Manual Install Guide Modal Sheet */
+.pwa-guide-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(12, 31, 64, 0.36);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.pwa-guide-modal[hidden] {
+  display: none !important;
+}
+.pwa-guide-card {
+  width: min(100%, 380px);
+  border-radius: 26px;
+  padding: 20px 22px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(155deg, #f6fbff, #e2f1ff);
+  box-shadow: 0 24px 56px -14px rgba(15, 38, 86, 0.35), inset 0 1px 2px #ffffff;
+  color: #132f54;
+  text-align: right;
+}
+.pwa-guide-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.pwa-guide-card p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #455f82;
+  margin-bottom: 14px;
+}
+.pwa-guide-close {
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(150deg, #338cff, #144fe5);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Discreet Offline / Installed Toast */
+.pwa-toast {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 90;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(19, 47, 84, 0.92);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 650;
+  box-shadow: 0 10px 24px rgba(14, 34, 70, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+.pwa-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@container dashboard (max-width: 520px) {
+  .beside-agent .pwa-install-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .pwa-install-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .pwa-install-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+}

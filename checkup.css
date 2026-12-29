@@ -1,0 +1,126 @@
+/* ============================================================================
+   NegarKhodro Gen-3 Checkup Screen — Interactive Vehicle Explorer (Ice Glass)
+   Houses the interactive zooming Car Explorer moved from Notch Tab 2 ("خودرو").
+   ============================================================================ */
+
+.screen-checkup {
+  z-index: 5;
+  background: transparent;
+  color: var(--ink);
+  --primary: #076cda;
+  --copy: #102e54;
+  transform-origin: 50% 42%;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+}
+.screen-checkup.depth-receded {
+  transform: scale(0.958) translateY(6px);
+  filter: saturate(0.85) brightness(0.94);
+}
+
+/* Primary action pill in Checkup header for 1-tap Full Smart Checkup */
+.chk-full-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(150deg, #10b981, #0d9488);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 750;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 10px 22px -8px rgba(13, 148, 136, 0.52);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.chk-full-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.55), 0 14px 26px -8px rgba(13, 148, 136, 0.62);
+}
+.chk-full-btn:active {
+  transform: scale(0.97);
+}
+
+/* Full-canvas Ice Glass stage hosting #vehiclePanel (also acts as @container rail) */
+.chk-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px clamp(14px, 3vw, 44px) clamp(16px, 3vh, 30px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  container: rail / size;
+}
+
+.checkup-vehicle-panel {
+  width: min(100%, 1180px);
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 1.4vh, 18px);
+}
+
+.checkup-vehicle-panel button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.checkup-vehicle-panel [hidden] {
+  display: none !important;
+}
+
+/* Elevated frosted Ice Glass styling for cards inside full-screen Checkup */
+.checkup-vehicle-panel .scan-label {
+  background: var(--frost);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border: 1.5px solid #ffffff;
+  box-shadow: var(--edges);
+}
+.checkup-vehicle-panel .scan-label:hover,
+.checkup-vehicle-panel .scan-label.over {
+  background: linear-gradient(150deg, #fffffff6, #ffffffb8 57%, #ffffffe6);
+  box-shadow: 0 0 0 2px #71b3f4, 0 14px 28px -10px #2356ac4a;
+}
+.checkup-vehicle-panel.detail .scan-label[aria-pressed="true"] {
+  background: linear-gradient(145deg, #2c8bfc, #1659e8);
+  border-color: #509dff;
+  color: #ffffff;
+}
+.checkup-vehicle-panel #inspection {
+  background: linear-gradient(150deg, #fffffff2, #ffffffc4 57%, #ffffffe6);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  border: 1.5px solid #ffffff;
+  box-shadow: var(--edges);
+}
+.checkup-vehicle-panel #wholeCar {
+  background: var(--frost);
+  border: 1.5px solid #ffffff;
+  box-shadow: var(--edges);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+.checkup-vehicle-panel #wholeCar:hover {
+  background: #ffffff;
+}
+
+@media (max-width: 720px) {
+  .chk-full-btn span {
+    display: none;
+  }
+  .chk-full-btn {
+    padding: 9px 12px;
+  }
+  .chk-body {
+    overflow: auto;
+    padding: 4px 12px 18px;
+  }
+  .checkup-vehicle-panel {
+    min-height: 460px;
+  }
+}

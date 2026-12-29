@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>دیاگ نسل ۳ نگارخودرو — دستیار هوشمند</title>
+  <meta name="description" content="سامانه عیب‌یابی هوشمند، چکاپ تعاملی خودرو و منوی کامل دیاگ نسل ۳ نگارخودرو" />
+  <meta name="theme-color" content="#d3e6ff" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="دیاگ نسل ۳" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/icons/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="home.css" />
+  <link rel="stylesheet" href="diag.css" />
+  <link rel="stylesheet" href="checkup.css" />
+  <link rel="stylesheet" href="assistant.css" />
+  <link rel="stylesheet" href="explorer.css" />
+  <link rel="stylesheet" href="dock.css" />
+  <link rel="stylesheet" href="pwa.css" />
+</head>
+<body>
+  <div class="tablet-wrapper">
+    <div class="tablet-frame">
+      <div class="tablet-screen">
+
+        <!-- Android OS Top Status Strip (exact match to photo) -->
+        <div class="android-statusbar">
+          <div class="as-right">
+            <span class="as-battery-text">39%</span>
+            <span class="as-icon" title="Battery">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="2" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="9.5" width="7" height="5" rx="0.8"/><path d="M22 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span class="as-icon" title="Wi-Fi">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+            </span>
+            <span class="as-icon" title="Bluetooth">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+            </span>
+          </div>
+          <div class="as-left">
+            <span class="as-clock" id="osClock">15:34</span>
+            <span class="as-bolt" title="Charging">⚡</span>
+          </div>
+        </div>
+
+        <!-- Living Nelin Liquid Glass Notch (Eyes-Only AI Assistant Entry & Companion) -->
+        <div class="nelin-notch-host" id="nelinNotchHost">
+          <div class="nelin-notch-backdrop" id="nelinNotchBackdrop" aria-hidden="true"></div>
+          <canvas class="nelin-notch-canvas" id="nelinNotchCanvas" aria-hidden="true"></canvas>
+          <button
+            type="button"
+            class="nelin-notch-hit"
+            id="nelinNotchHit"
+            aria-label="باز کردن دستیار هوشمند دیاگ"
+            aria-expanded="false"
+            title="کلیک: باز و بسته کردن دستیار هوشمند • کلیک راست: تغییر مدل چشم"
+          ></button>
+        </div>
+
+        <!-- Discreet Right-Click Eye Style Switcher (Liquid Glass) -->
+        <div class="notch-style-menu" id="notchStyleMenu" hidden></div>
+
+        <!-- Floating Liquid Glass Cloud Hint Bubble beside Notch -->
+        <button
+          type="button"
+          class="notch-cloud-bubble"
+          id="notchCloudBubble"
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <span class="notch-cloud-main">
+            <svg class="notch-cloud-svg" id="notchCloudSvg" aria-hidden="true" focusable="false"></svg>
+            <span class="notch-cloud-inner">
+              <span class="notch-cloud-spark" aria-hidden="true">✦</span>
+              <span class="notch-cloud-text" id="notchCloudText">برای گفت‌وگو لمس کنید</span>
+            </span>
+          </span>
+          <span class="notch-cloud-trail" aria-hidden="true">
+            <span class="notch-cloud-dot dot-md"></span>
+            <span class="notch-cloud-dot dot-sm"></span>
+          </span>
+        </button>
+
+        <!-- Shared Genie surface for the dock and the standalone gallery. -->
+        <canvas class="genie-canvas" id="genieCanvas" aria-hidden="true"></canvas>
+
+        <!-- 3D Atmospheric Depth Scrim behind floating Smart Assistant Sheet -->
+        <div class="agent-depth-scrim" id="agentDepthScrim" aria-hidden="true"></div>
+
+        <!-- Ice Glass dashboard. The manual tools are placeholders in this prototype. -->
+        <section class="screen screen-home active" id="screenHome" aria-label="داشبورد">
+          <header class="mast">
+            <div class="identity">
+              <img class="brand-logo" src="assets/negarkhodro.png" alt="نگارخودرو" width="311" height="90">
+              <span>دیاگ نسل ۳</span>
+            </div>
+            <div class="mast-actions">
+              <button type="button" class="pwa-install-btn" id="pwaInstallBtn" hidden title="نصب برنامه روی دستگاه">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+                </svg>
+                <span>نصب برنامه</span>
+              </button>
+              <div class="link-state" title="وضعیت شبیه‌سازی‌شدهٔ دانگل">
+                <svg viewBox="0 0 24 24" class="line"><path d="M5 6l13 12-6 5V1l6 5L5 18"/></svg>
+                دانگل متصل
+              </div>
+            </div>
+          </header>
+          <div class="dashboard">
+            <main class="tools" aria-label="ابزارها">
+              <section class="tool diag" id="btnOpenDiag" role="button" tabindex="0" aria-label="ورود به منوی دیاگ خودرو">
+                <img class="illustration" src="assets/diag.svg" alt="">
+                <div class="caption"><h2>دیاگ خودرو</h2><span lang="en" dir="ltr">Diag</span></div>
+                <svg viewBox="0 0 24 24" class="line arrow" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              </section>
+              <section class="tool checkup" id="btnOpenCheckup" role="button" tabindex="0" aria-label="ورود به بخش چکاپ هوشمند">
+                <div class="illustration checkup-home-art" aria-hidden="true">
+                  <svg viewBox="0 0 180 150" width="150" height="126" fill="none">
+                    <defs>
+                      <linearGradient id="chkShield" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#34d399"/>
+                        <stop offset="100%" stop-color="#0d9488"/>
+                      </linearGradient>
+                      <linearGradient id="chkGlass" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="100%" stop-color="#d1fae5"/>
+                      </linearGradient>
+                    </defs>
+                    <ellipse cx="90" cy="134" rx="54" ry="8" fill="#0d9488" opacity="0.16"/>
+                    <path d="M90 16 L142 36 V74 C142 104 118 124 90 134 C62 124 38 104 38 74 V36 Z" fill="url(#chkGlass)" stroke="url(#chkShield)" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M90 26 L132 42 V73 C132 97 113 114 90 122 C67 114 48 97 48 73 V42 Z" fill="url(#chkShield)" opacity="0.16"/>
+                    <path d="M58 78 H73 L81 58 L92 94 L102 68 L109 78 H124" stroke="#0f766e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div class="caption"><h2>چکاپ</h2><span lang="en" dir="ltr">Checkup</span></div>
+                <svg viewBox="0 0 24 24" class="line arrow" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              </section>
+              <section class="tool test" aria-disabled="true">
+                <img class="illustration" src="assets/test.svg" alt="">
+                <div class="caption"><h2>تست رگرسیون</h2><span lang="en" dir="ltr">Regression</span></div>
+                <svg viewBox="0 0 24 24" class="line arrow" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              </section>
+              <section class="tool help" aria-disabled="true">
+                <img class="illustration" src="assets/help.svg" alt="">
+                <div class="caption"><h2>کارشناس از راه دور</h2><span lang="en" dir="ltr">Remote Expert</span></div>
+                <svg viewBox="0 0 24 24" class="line arrow" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+              </section>
+            </main>
+            <nav class="dock" aria-label="ناوبری">
+              <div class="nav-item current" aria-current="page">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <rect x="3" y="3" width="4.5" height="4.5" rx="1"/>
+                  <rect x="9.75" y="3" width="4.5" height="4.5" rx="1"/>
+                  <rect x="16.5" y="3" width="4.5" height="4.5" rx="1"/>
+                  <rect x="3" y="9.75" width="4.5" height="4.5" rx="1"/>
+                  <rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1"/>
+                  <rect x="16.5" y="9.75" width="4.5" height="4.5" rx="1"/>
+                  <rect x="3" y="16.5" width="4.5" height="4.5" rx="1"/>
+                  <rect x="9.75" y="16.5" width="4.5" height="4.5" rx="1"/>
+                  <rect x="16.5" y="16.5" width="4.5" height="4.5" rx="1"/>
+                </svg>
+                <span>داشبورد</span>
+              </div>
+              <div class="nav-item" aria-disabled="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>جستجو</span>
+              </div>
+              <div class="nav-item" aria-disabled="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><polyline points="12 7 12 12 15 14"/></svg>
+                <span>تاریخچه</span>
+              </div>
+              <div class="nav-item" aria-disabled="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>تنظیمات</span>
+              </div>
+            </nav>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 1B: REAL MANUAL DIAG MENU TREE (FULL Diag_Menu HIERARCHY)
+             =============================================================== -->
+        <section class="screen screen-diag" id="screenDiag" aria-label="منوی دیاگ خودرو">
+          <header class="diag-header">
+            <div class="diag-head-right">
+              <img class="brand-logo" src="assets/negarkhodro.png" alt="نگارخودرو" width="311" height="90" />
+              <span class="diag-step-title" id="diagStepTitle">انتخاب دسته</span>
+            </div>
+            <div class="diag-head-left">
+              <button type="button" class="diag-home-btn" id="diagBtnHome" title="بازگشت به داشبورد">
+                <svg viewBox="0 0 24 24" class="line" style="width:19px;height:19px;">
+                  <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+                </svg>
+                <span>داشبورد</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="diag-subbar">
+            <nav class="diag-breadcrumb" id="diagBreadcrumb" aria-label="مسیر فعلی"></nav>
+            <div class="diag-search-wrap" id="diagSearchWrap" hidden>
+              <svg class="diag-search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="diagSearchInput" class="diag-search-input" placeholder="جستجو در این مرحله..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="diag-body" id="diagBody"></div>
+
+          <footer class="diag-footer">
+            <div class="diag-dock-pill">
+              <button type="button" class="diag-nav-btn" id="diagBtnPrev" title="صفحه قبل">
+                <svg viewBox="0 0 24 24" class="line" style="width:17px;height:17px;"><path d="m9 6 6 6-6 6"/></svg>
+                <span>قبلی</span>
+              </button>
+              <button type="button" class="diag-nav-btn primary-back" id="diagBtnBack" title="بازگشت به مرحله قبل">
+                <svg viewBox="0 0 24 24" class="line" style="width:17px;height:17px;"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+                <span>بازگشت</span>
+              </button>
+              <button type="button" class="diag-nav-btn" id="diagBtnNext" title="صفحه بعد">
+                <span>بعدی</span>
+                <svg viewBox="0 0 24 24" class="line" style="width:17px;height:17px;"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
+              <span class="diag-page-info" id="diagPageInfo" hidden></span>
+            </div>
+          </footer>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 1C: SMART CHECKUP — INTERACTIVE VEHICLE EXPLORER
+             (Moved directly from the Notch Assistant's 2nd "خودرو" tab!)
+             =============================================================== -->
+        <section class="screen screen-checkup" id="screenCheckup" aria-label="چکاپ هوشمند">
+          <header class="diag-header">
+            <div class="diag-head-right">
+              <img class="brand-logo" src="assets/negarkhodro.png" alt="نگارخودرو" width="311" height="90" />
+              <span class="diag-step-title" id="chkStepTitle">چکاپ هوشمند و بررسی خودرو</span>
+            </div>
+            <div class="diag-head-left">
+              <button type="button" class="chk-full-btn" id="btnRunFullCheckup" title="شروع چکاپ هوشمند کامل موتور">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/>
+                </svg>
+                <span>چکاپ کامل موتور</span>
+              </button>
+              <button type="button" class="diag-home-btn" id="chkBtnHome" title="بازگشت به داشبورد">
+                <svg viewBox="0 0 24 24" class="line" style="width:19px;height:19px;">
+                  <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+                </svg>
+                <span>داشبورد</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="chk-body" id="chkBody">
+            <section id="vehiclePanel" class="checkup-vehicle-panel" aria-label="نمای تعاملی خودرو">
+              <header class="scan-heading">
+                <button id="wholeCar" type="button" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>نمای خودرو
+                </button>
+                <h2 id="scanTitle" aria-live="polite">کدوم بخش رو بررسی کنیم؟</h2>
+              </header>
+              <div id="scanStage" role="group" aria-labelledby="scanTitle">
+                <div class="scan-art">
+                  <div class="scan-base"></div>
+                  <img id="scanCar" src="assets/vehicle-scan.png" draggable="false" alt="نمای اجزای داخلی خودرو">
+                  <canvas id="scanPart" width="512" height="512" role="img"></canvas>
+                </div>
+                <svg class="scan-lines" aria-hidden="true"></svg>
+                <div id="scanLabels"></div>
+              </div>
+              <div id="inspection" hidden>
+                <div aria-live="polite" aria-atomic="true">
+                  <h3 id="componentName"></h3>
+                  <p id="componentNote"></p>
+                </div>
+                <button type="button" id="runInspection"></button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             SCREEN 2: CLEAN LIGHT AI AGENT WORKSPACE (PHASE 1)
+             =============================================================== -->
+        <section class="screen screen-agent" id="screenAgent" data-layout="1" aria-label="دستیار دیاگ">
+          <!-- Minimal, Calm Light Top Bar -->
+          <header class="agent-topbar">
+            <div class="agent-top-right">
+              <button class="btn-back" id="btnBackHome" type="button" aria-label="بستن دستیار" title="بستن دستیار">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+              </button>
+              <div class="agent-brand-divider"></div>
+              <div class="agent-title-block">
+                <span class="agent-spark">✦</span>
+                <div>
+                  <h1>دستیار هوشمند دیاگ</h1>
+                  <span class="agent-sub" id="agentVehicleStatus">آمادهٔ شناسایی خودرو</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="assistantTabs" role="tablist" aria-label="دستیار دیاگ" hidden>
+              <button type="button" role="tab" id="companionTab" aria-selected="true" aria-controls="companionPanel">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17 3 21V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v4a5 5 0 0 1-5 5zM9 9v2m6-2v2"/></svg>همراه
+              </button>
+              <button type="button" role="tab" id="vehicleTab" aria-selected="false" aria-controls="vehiclePanel" tabindex="-1">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 2-5q.5-1 2-1h10q1.5 0 2 1l2 5m-18 0h18q1 0 1 2v5H2v-5q0-2 1-2Zm3 4h2m8 0h2M4 17v3h2v-3m12 0v3h2v-3"/></svg>خودرو
+              </button>
+            </div>
+            <div id="layoutPicker" hidden role="group" aria-label="مقایسهٔ طرح‌های دستیار">
+              <button type="button" data-choice="1" aria-label="طرح ۱، گفت‌وگو" title="گفت‌وگو">۱</button>
+              <button type="button" data-choice="2" aria-label="طرح ۲، میز کار" title="میز کار">۲</button>
+              <button type="button" data-choice="3" aria-label="طرح ۳، صوتی" title="صوتی">۳</button>
+            </div>
+            <div class="agent-top-left">
+              <button id="showDetails" class="btn-icon-light" type="button" aria-controls="agentDetails" aria-expanded="false" aria-label="نمایش جزئیات" title="نمایش جزئیات" hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M14 4v16M10 9l-3 3 3 3"/></svg>
+              </button>
+              <div class="live-status-chip" id="busChip">
+                <span class="status-dot idle" id="busDot"></span>
+                <span id="busText">دانگل متصل</span>
+              </div>
+              <button class="btn-icon-light" id="btnNewChat" type="button" aria-label="شروع گفت‌وگوی جدید" title="شروع گفت‌وگوی جدید">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                گفت‌وگوی جدید
+              </button>
+            </div>
+          </header>
+
+          <!-- Clean 2-Column Light Workspace -->
+          <div class="agent-workspace">
+            <!-- Right Column (in RTL): Clean Conversation & Live Step Narration -->
+            <aside class="chat-column">
+              <div id="agentWelcome">
+                <section id="companionPanel" role="tabpanel" aria-labelledby="companionTab" hidden>
+                  <h2 class="hello"><span>سلام!</span> ماشینت چه مشکلی داره؟</h2>
+                  <button type="button" id="voiceOrb" aria-label="شروع فرمان صوتی" aria-controls="voiceSheet" aria-expanded="false">
+                    <canvas width="720" height="720" aria-hidden="true"></canvas>
+                    <span class="orb-eyes" aria-hidden="true"><i></i><i></i></span>
+                  </button>
+                  <div class="ideas">
+                    <h3>پیشنهادها</h3>
+                    <button id="moreIdeas" type="button" aria-controls="ideasList">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M4 9a8 8 0 0 1 15-2l1 4M4 13l1 4a8 8 0 0 0 15-2"/></svg>پیشنهادهای دیگر
+                    </button>
+                  </div>
+                </section>
+                <div class="greeting">
+                  <img class="chat-art" src="assets/chat-glass.svg" alt="">
+                  <div class="speech-art">
+                    <svg id="speechWave" viewBox="0 -30 960 210" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <button id="speakNow" type="button" aria-label="شروع فرمان صوتی" aria-controls="voiceSheet"></button>
+                  </div>
+                  <h2 class="intro-chat">چی رو بررسی کنیم؟</h2>
+                  <h2 class="intro-work">از کجا شروع کنیم؟</h2>
+                  <h2 class="intro-voice">مشکل خودرو رو بگو</h2>
+                  <p class="intro-voice">برای صحبت، میکروفون رو لمس کن</p>
+                </div>
+                <div class="tasks" role="group" aria-label="درخواست‌های پرکاربرد"></div>
+              </div>
+              <div class="chat-feed" id="chatFeed" role="log" aria-label="گفت‌وگو">
+                <!-- Populated dynamically -->
+              </div>
+
+              <!-- Clean Input Area with Voice + Text -->
+              <div class="chat-composer">
+                <!-- Voice Sheet (opens cleanly above input) -->
+                <div class="voice-sheet" id="voiceSheet" hidden>
+                  <div class="voice-sheet-head">
+                    <div class="voice-live-row">
+                      <div class="v-wave"><span></span><span></span><span></span><span></span><span></span></div>
+                      <span id="voiceStatusText">در حال شنیدن... (یا یک جمله نمونه را لمس کنید)</span>
+                    </div>
+                    <button class="sheet-close" aria-label="بستن ورودی صوتی" id="btnCloseVoice" type="button">✕</button>
+                  </div>
+                  <div class="voice-presets">
+                    <button class="v-chip" data-text="دمای آب این ماشینو بخون و نمودارش رو نشون بده">«دمای آب این ماشینو بخون و نمودارش رو نشون بده»</button>
+                    <button class="v-chip" data-text="دور موتور رو بصورت زنده نشون بده">«دور موتور رو بصورت زنده نشون بده»</button>
+                    <button class="v-chip" data-text="چراغ چکم روشن شده برو ببین داستان چیه">«چراغ چکم روشن شده برو ببین داستان چیه»</button>
+                    <button class="v-chip" data-text="یه چکاپ هوشمند کامل از ماشین بگیر ببین وضعیت موتورش چطوره">«یه چکاپ هوشمند کامل از ماشین بگیر ببین وضعیت موتورش چطوره»</button>
+                    <button class="v-chip" data-text="ماشین صبح‌ها ریپ می‌زنه و تک‌کار می‌کنه، ببین کمپرسش سالمه یا نه">«ماشین صبح‌ها ریپ می‌زنه و تک‌کار می‌کنه، ببین کمپرسش سالمه یا نه»</button>
+                    <button class="v-chip" data-text="میخوام روی ماشین تیون بزنم و سنسور اکسیژن دومش رو حذف کنم">«میخوام روی ماشین تیون بزنم و سنسور اکسیژن دومش رو حذف کنم»</button>
+                  </div>
+                </div>
+
+                <div class="composer-bar">
+                  <button class="btn-mic" id="btnMic" type="button" title="دستور صوتی">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                      <line x1="12" y1="19" x2="12" y2="23"/>
+                      <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                  </button>
+                  <input
+                    id="chatInput"
+                    class="composer-input"
+                    type="text"
+                    placeholder="مشکل خودرو رو اینجا بنویس…" aria-label="پیام برای دستیار"
+                    autocomplete="off"
+                  />
+                  <button class="btn-send" id="btnSend" type="button" title="ارسال">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Left Column (in RTL): Clean Focused Result Canvas -->
+            <main class="stage-column" id="agentDetails">
+              <div id="sizeGrip" role="separator" aria-controls="agentDetails" aria-orientation="vertical" aria-label="تغییر اندازهٔ جزئیات" title="برای تغییر اندازه بکشید" tabindex="0" hidden></div>
+              <header class="details-bar" hidden>
+                <h2 id="detailsTitle"></h2>
+                <button id="foldDetails" type="button" aria-controls="agentDetails" title="جمع کردن جزئیات" aria-label="جمع کردن جزئیات">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7 5 5-5 5m7-10 5 5-5 5"/></svg>
+                </button>
+              </header>
+              <div id="partsGuide" hidden></div>
+              <template id="emptyResult">
+                <div class="vehicle-empty">
+                  <div class="vehicle-visual">
+                    <img alt="" src="assets/vehicle.svg">
+                  </div>
+                  <h2>آمادهٔ شناسایی خودرو</h2>
+                  <p>با اولین درخواست، اتصال خودرو بررسی می‌شود.</p>
+                </div>
+              </template>
+              <div class="stage-scroll" id="stageContent">
+                <!-- Clean dynamic visual output rendered here -->
+              </div>
+            </main>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Install Guide Modal -->
+  <div class="pwa-guide-modal" id="pwaGuideModal" hidden role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle">
+    <div class="pwa-guide-card">
+      <h3 id="pwaGuideTitle">نصب برنامه روی آیفون و آیپد</h3>
+      <p>در مرورگر سافاری، دکمه اشتراک‌گذاری (<strong>Share</strong>) را لمس کنید و سپس گزینه <strong>Add to Home Screen</strong> را بزنید تا «دیاگ نسل ۳» به‌صورت تمام‌صفحه و آفلاین نصب شود.</p>
+      <button type="button" class="pwa-guide-close" id="pwaGuideClose">متوجه شدم</button>
+    </div>
+  </div>
+
+  <!-- Offline / Install Status Toast -->
+  <div class="pwa-toast" id="pwaToast" role="status" aria-live="polite"></div>
+
+  <script src="scenarios.js"></script>
+  <script src="diag-menu-data.js"></script>
+  <script src="notch.js"></script>
+  <script src="assistant.js"></script>
+  <script src="explorer.js"></script>
+  <script src="voice-orb.js"></script>
+  <script src="app.js"></script>
+  <script src="diag.js"></script>
+  <script src="checkup.js"></script>
+  <script src="home.js"></script>
+  <script src="dock.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

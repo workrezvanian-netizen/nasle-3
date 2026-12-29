@@ -1,0 +1,59 @@
+{
+  "id": "./",
+  "name": "دیاگ نسل ۳ نگارخودرو — دستیار هوشمند",
+  "short_name": "دیاگ نسل ۳",
+  "description": "سامانه عیب‌یابی هوشمند، چکاپ تعاملی خودرو و منوی کامل دیاگ نسل ۳ نگارخودرو با ناچ هوشمند",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#d3e6ff",
+  "theme_color": "#d3e6ff",
+  "categories": ["utilities", "productivity", "business"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "دیاگ خودرو",
+      "short_name": "دیاگ",
+      "description": "ورود مستقیم به منوی کامل دیاگ خودرو",
+      "url": "./index.html?open=diag",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "چکاپ هوشمند خودرو",
+      "short_name": "چکاپ",
+      "description": "ورود به نمای تعاملی چکاپ و بررسی قطعات خودرو",
+      "url": "./index.html?open=checkup",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "دستیار هوشمند",
+      "short_name": "دستیار",
+      "description": "باز کردن مستقیم دستیار هوشمند ناچ",
+      "url": "./index.html?open=agent",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
