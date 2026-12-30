@@ -28,39 +28,34 @@
 
   let mode = '';
   let folded = false;
-  let vertical, minimum, maximum, size, drag, narrow;
+  let vertical, minimum, maximum, size, drag, narrow, topDock;
   const preferred = {width: null, height: null};
   const clamp = n => Math.round(Math.max(minimum, Math.min(n, maximum)));
 
   // Measure only the two endpoints. The controls themselves remain the hit
   // targets as the browser interpolates their transforms (FLIP).
-  const moving = [...home.querySelectorAll('.identity,.link-state,.tool,.illustration,.caption,.arrow,.dock,.nav-item')];
+  const motionTargets = '.identity,.link-state,.tool,.illustration,.caption,.arrow,.dock,.nav-item';
+  const moving = [...home.querySelectorAll(motionTargets)];
   const cards = [...home.querySelectorAll('.tool')];
   const nav = [...home.querySelectorAll('.nav-item')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let homeMotion = [];
-  let pendingPlay = null;
-  let pendingTimer = 0;
-  function boxes() {
-    return new Map(moving.map(node => [node,node.getBoundingClientRect()]));
-  }
-  function flushPendingHome() {
-    if (!pendingPlay) return;
-    const batch = pendingPlay;
-    pendingPlay = null;
-    if (pendingTimer) {
-      cancelAnimationFrame(pendingTimer);
-      pendingTimer = 0;
-    }
-    if (batch !== homeMotion) return;
-    for (const animation of batch) animation.play();
+  let syncedUntil = 0;
+  function boxes(targets = moving) {
+    return new Map(moving.map((node,i) => {
+      const target = targets[i];
+      const rect = target.getBoundingClientRect();
+      if (target.classList.contains('caption')) {
+        rect.line = parseFloat(getComputedStyle(target.firstElementChild).lineHeight);
+        const range = document.createRange();
+        range.selectNodeContents(target.firstElementChild);
+        rect.label = range.getBoundingClientRect().width;
+      }
+      return [node,rect];
+    }));
   }
   function settleHome() {
-    pendingPlay = null;
-    if (pendingTimer) {
-      cancelAnimationFrame(pendingTimer);
-      pendingTimer = 0;
-    }
+    syncedUntil = 0;
     for (const animation of homeMotion) animation.cancel();
     homeMotion = [];
     home.classList.remove('home-moving');
@@ -155,18 +150,8 @@
     }
     return paths;
   }
-  function arrangeHome(change, duration = 380, returning = false, delay = 0, syncToGenie = false) {
-    if (reduced.matches || drag) {
-      settleHome();
-      change();
-      return;
-    }
-    const first = boxes();
-    settleHome();
-    change();
-    home.classList.add('home-moving');
-    const last = boxes();
-    const batch = homeMotion;
+  function homeFrames(first,last) {
+    const tracks = new Map();
     const paths = cardPaths(first,last);
     const buttons = navigationPaths(first,last);
     for (const node of moving) {
@@ -178,10 +163,11 @@
       const parentPath = paths.get(parent);
       const buttonPath = buttons.get(node);
       const icon = node.classList.contains('illustration');
-      const aspect = icon
-        ? (node.naturalWidth ? node.naturalWidth / node.naturalHeight : (a.width / a.height || 1))
-        : 1;
-      const imageWidth = rect => Math.min(rect.width,rect.height*aspect);
+      const shield = node.classList.contains('checkup-home-art');
+      const aspect = shield ? 180/150 : (node.naturalWidth/node.naturalHeight || 1);
+      const imageWidth = rect => shield
+        ? Math.min(150,rect.width*.92,rect.height*aspect)
+        : Math.min(rect.width,rect.height*aspect);
       const frames = [];
       const count = path || parentPath || buttonPath ? 20 : pa ? 12 : 1;
       for (let i=0; i<=count; i++) {
@@ -206,15 +192,16 @@
             const fromBotA = pa.bottom - a.bottom, fromBotB = pb.bottom - b.bottom;
             const fromRightA = pa.right - a.right, fromRightB = pb.right - b.right;
             const fromLeftA = a.left - pa.left, fromLeftB = b.left - pb.left;
-            const wChild = mix(a.width, b.width, t);
-            const hChild = mix(a.height, b.height, t);
+            // Grid captions can gain a whole line at a breakpoint. Scale
+            // the letters by line height, not the width of the grid cell.
+            if (a.line && b.line) sx = sy = mix(Math.min(a.line/b.line,a.width/b.label),1,t);
+            const wChild = b.width*sx;
+            const hChild = b.height*sy;
             const isLeftEdge = (a.left - pa.left) < (pa.right - a.right);
             box.left = isLeftEdge
               ? owner.left + mix(fromLeftA, fromLeftB, t)
               : owner.left + owner.width - mix(fromRightA, fromRightB, t) - wChild;
             box.top = owner.top + owner.height - mix(fromBotA, fromBotB, t) - hChild;
-            sx = wChild / b.width;
-            sy = hChild / b.height;
           } else if (parentPath && !paths.sameLayout) {
             opacity = Math.max(0,1-6*Math.min(t,1-t));
             const ref = t<.5 ? a : b, base = t<.5 ? pa : pb;
@@ -230,6 +217,59 @@
         }
         frames.push({opacity, transform:`translate3d(${x}px,${y}px,0) scale(${sx},${sy})`});
       }
+      tracks.set(node,frames);
+    }
+    return tracks;
+  }
+
+  // Measure the compact layout without moving a single live hit target.
+  // The inert measuring copy can be discarded once its layers are rasterized.
+  let prepared, sample;
+  function clearSample() {
+    sample?.remove();
+    sample = null;
+  }
+  function prepareHome() {
+    if (reduced.matches || homeMotion.length || !home.matches('.active:not(.beside-agent)')) return;
+    const first = boxes();
+    sample = home.cloneNode(true);
+    sample.removeAttribute('id');
+    sample.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    sample.inert = true;
+    sample.setAttribute('aria-hidden','true');
+    sample.classList.add('measure-home','beside-agent','home-moving');
+    sample.style.top = home.offsetTop+'px';
+    home.after(sample);
+    const targets = sample.querySelectorAll(motionTargets);
+    prepared = homeFrames(first,boxes(targets));
+    targets.forEach((node,i) => {
+      const frames = prepared.get(moving[i]);
+      if (frames) node.animate(frames,{duration:160,fill:'both'});
+    });
+    setTimeout(clearSample,240);
+  }
+  window.addEventListener('resize', () => {
+    prepared = null;
+    clearSample();
+  });
+  document.fonts.ready.then(() => requestAnimationFrame(prepareHome));
+
+  function arrangeHome(change, duration = 380, returning = false, delay = 0, syncToGenie = false) {
+    clearSample();
+    const cached = syncToGenie && !returning && !homeMotion.length && prepared;
+    prepared = null;
+    if (reduced.matches || drag) {
+      settleHome();
+      change();
+      return;
+    }
+    const first = cached ? null : boxes();
+    settleHome();
+    change();
+    home.classList.add('home-moving');
+    const batch = homeMotion;
+    const tracks = cached || homeFrames(first,boxes());
+    for (const [node,frames] of tracks) {
       const anim = node.animate(frames,{duration,delay,fill:'both',
         easing:returning ? 'cubic-bezier(.24,.82,.26,1)' : 'cubic-bezier(.22,1,.36,1)'});
       if (syncToGenie) {
@@ -238,14 +278,8 @@
       }
       batch.push(anim);
     }
-    if (syncToGenie && batch.length) {
-      pendingPlay = batch;
-      // Fallback: never leave paused if genie-go isn't dispatched within 2 frames
-      pendingTimer = requestAnimationFrame(() => {
-        pendingTimer = requestAnimationFrame(flushPendingHome);
-      });
-    }
-    if (batch.length) batch[0].onfinish = () => {
+    if (syncToGenie) syncedUntil = duration + delay;
+    else if (batch.length) batch[0].onfinish = () => {
       if (batch === homeMotion) settleHome();
     };
   }
@@ -254,7 +288,13 @@
     diagScreen?.classList.toggle('beside-agent', on);
     checkupScreen?.classList.toggle('beside-agent', on);
   }
-  window.addEventListener('nelin-genie-go', flushPendingHome);
+  // Use one display clock for the canvas and the real clickable controls.
+  // A missed frame must not let the icons race ahead of the glass.
+  window.addEventListener('nelin-genie-time', ({detail:elapsed}) => {
+    if (!syncedUntil) return;
+    if (elapsed >= syncedUntil) return settleHome();
+    for (const animation of homeMotion) animation.currentTime = elapsed;
+  });
   window.addEventListener('nelin-agent-will-open', (e) => {
     if (home.classList.contains('active')) {
       arrangeHome(() => setBesideScreens(true), 540, false, 0, !!e.detail?.sync);
@@ -275,23 +315,30 @@
   function layout() {
     const w = screen.clientWidth;
     const h = screen.clientHeight;
-    // On portrait phones, keep the same initial area and extend downwards.
-    vertical = w < 700 && h > w;
-    narrow = w < 1000;
-    const railWidth = vertical ? Math.round(w * .60) : Math.max(224, w / 3);
-    const railHeight = vertical ? Math.round((h - 36) * .56) : h - 36;
+    // Both portrait modes extend downwards. Tablets reserve the top band
+    // for the assistant and keep a full-width dashboard below it.
+    vertical = h > w;
+    topDock = vertical && w >= 600;
+    narrow = !topDock && w < 1000;
+    const railWidth = topDock ? w - 16 : vertical ? Math.round(w * .60) : Math.max(224, w / 3);
+    const railHeight = topDock ? Math.round(Math.max(276,Math.min(460,h*.34)))
+      : vertical ? Math.round((h - 36) * .56) : h - 36;
     screen.classList.toggle('stacked', vertical);
+    screen.classList.toggle('top-dock',topDock);
     screen.style.setProperty('--rail', railWidth + 'px');
     screen.style.setProperty('--rail-height', railHeight + 'px');
+    const statusHeight = screen.querySelector('.android-statusbar').offsetHeight;
+    screen.style.setProperty('--top-space', (36 + railHeight - statusHeight) + 'px');
     const homeMinimum = Math.min(290, Math.max(w*.245, Math.min(216, w*.31)));
-    maximum = Math.floor(vertical ? h - 36 - railHeight : w - railWidth - homeMinimum - 12);
+    const reserve = topDock ? Math.min(365,Math.max(218,h*.32)) : 0;
+    maximum = Math.floor(vertical ? h - 36 - railHeight - reserve : w - railWidth - homeMinimum - 12);
     minimum = Math.min(vertical ? 158 : 240, maximum * .72);
     minimum = Math.round(minimum);
     grip.setAttribute('aria-orientation', vertical ? 'horizontal' : 'vertical');
     grip.setAttribute('aria-valuemin', minimum);
     grip.setAttribute('aria-valuemax', maximum);
     setSize(preferred[vertical ? 'height' : 'width'] ?? defaultSize());
-    home.classList.toggle('stack-tools', narrow || (!!mode && !folded));
+    home.classList.toggle('stack-tools', narrow || (!topDock && !!mode && !folded));
   }
 
   function defaultSize() {
@@ -327,7 +374,7 @@
     el('detailsTitle').textContent = mode === 'parts' ? 'جزئیات قطعات'
       : identifying ? 'شناسایی خودرو' : 'نتایج بررسی';
     const update = () => {
-      home.classList.toggle('stack-tools', narrow || visible);
+      home.classList.toggle('stack-tools', narrow || (!topDock && visible));
       setSize(size);
     };
     if (wasVisible !== visible && home.classList.contains('beside-agent')) {
@@ -419,5 +466,10 @@
   layout();
   display('');
   syncView();
+  window.addEventListener('resize', () => {
+    stopDrag();
+    settleHome();
+    layout();
+  });
   new ResizeObserver(layout).observe(screen);
 })();

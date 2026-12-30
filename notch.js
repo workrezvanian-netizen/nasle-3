@@ -1197,7 +1197,7 @@
     const snap = document.createElement('canvas');
     snap.width = Math.round(w * dpr);
     snap.height = Math.round(h * dpr);
-    const ctx = snap.getContext('2d');
+    const ctx = snap.getContext('2d',{willReadFrequently:true});
     ctx.scale(dpr, dpr);
 
     // Base fill
@@ -1446,11 +1446,15 @@
 
     const nctx = notchCanvas.getContext('2d');
     const docked = screenAgent.classList.contains('with-explorer');
-    const gctx = genieCanvas.getContext('2d');
+    // Keep the warped strips and their source on the same raster backend.
+    const gctx = genieCanvas.getContext('2d',{willReadFrequently:true});
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let welcome = null;
     let surfaceWidth, surfaceHeight;
     let genieDpr = 1;
+    const leftPts = new Float32Array(166);
+    const rightPts = new Float32Array(166);
+    const yPts = new Float32Array(166);
     let progress = 1;
     let fadeOnly = false;
 
@@ -1553,6 +1557,7 @@
       genieTargetRect: null, // { left, top, right, bottom, radius }
       genieMode: null, // 'open' | 'close'
       genieStartMs: 0,
+      genieLastMs: 0,
       genieDurationMs: 560,
       genieForcedGazeY: null,
 
@@ -1945,20 +1950,23 @@
         const rect = measureAgentFloatingRect();
         const snap = captureElementSnapshot(screenAgent);
         welcome = { rect, snap };
-        // Silent GPU texture warm-up: upload welcome.snap & allocate genieCanvas backing store now!
-        if (surfaceWidth > 0 && surfaceHeight > 0) {
-          gctx.save();
-          gctx.globalAlpha = 0.004;
-          gctx.drawImage(snap, 0, 0, 4, 4, 0, 0, 2, 2);
-          gctx.restore();
-          gctx.clearRect(0, 0, surfaceWidth, surfaceHeight);
-        }
       } finally {
         screenAgent.classList.remove('genie-measuring');
       }
     }
 
+    let primeFrame = 0;
+    function endPrime() {
+      if (!primeFrame) return;
+      cancelAnimationFrame(primeFrame);
+      primeFrame = 0;
+      screenAgent.classList.remove('genie-prime');
+      genieCanvas.classList.remove('genie-prime');
+      gctx.clearRect(0,0,surfaceWidth,surfaceHeight);
+    }
+
     function moveDock(mode) {
+      endPrime();
       const opening = mode === 'open';
       fadeOnly = reducedMotion.matches;
       if (!fadeOnly) {
@@ -2019,7 +2027,8 @@
         st.genieDurationMs = fadeOnly ? 115 : 540;
         screenAgent.classList.remove('is-opening');
         window.dispatchEvent(new CustomEvent('nelin-agent-will-close', { detail: { reverse: true } }));
-        st.genieStartMs = performance.now() - progress * st.genieDurationMs;
+        st.genieLastMs = performance.now();
+        st.genieStartMs = st.genieLastMs - progress * st.genieDurationMs;
         return;
       }
       if (st.animatingGenie) return;
@@ -2097,8 +2106,14 @@
 
     function renderGenieFrame(nowMs) {
       if (st.genieStartMs === null) {
-        st.genieStartMs = nowMs;
-        window.dispatchEvent(new CustomEvent('nelin-genie-go'));
+        st.genieStartMs = st.genieLastMs = nowMs;
+      }
+      // Preserve intermediate poses after a slow first paint. Normal frames
+      // use the actual display interval, including on high-refresh screens.
+      if (docked && !fadeOnly) {
+        st.genieStartMs += Math.max(0, nowMs - st.genieLastMs - 34);
+        st.genieLastMs = nowMs;
+        window.dispatchEvent(new CustomEvent('nelin-genie-time',{detail:nowMs-st.genieStartMs}));
       }
       const rawU = clamp((nowMs - st.genieStartMs) / st.genieDurationMs, 0, 1);
       const isOpening = st.genieMode === 'open';
@@ -2168,9 +2183,6 @@
       const spanY = Math.max(40, tgt.bottom - notchMouthY);
       // Affine-sheared parallelogram strips follow the exact S-curve tangent (ZERO sawtooth text tearing!)
       const SLICES = clamp(Math.ceil(visH / 4), 24, 165);
-      const leftPts = new Array(SLICES + 1);
-      const rightPts = new Array(SLICES + 1);
-      const yPts = new Array(SLICES + 1);
 
       const vBot = clamp((visBot - notchMouthY) / spanY, 0, 1);
       const botSpread = lerp(1, 0.5 * (1 - Math.cos(Math.PI * vBot)), pPinch);
@@ -2182,8 +2194,13 @@
         const v = clamp((y - notchMouthY) / spanY, 0, 1);
         // Stationary vertical-tangent cosine S-curve guide rails (s'(0) = s'(1) = 0)
         const sCurve = 0.5 * (1 - Math.cos(Math.PI * v));
-        const railL = lerp(notchLeft, tgt.left, sCurve);
-        const railR = lerp(notchRight, tgt.right, sCurve);
+        // Route the neck above the first row of dashboard icons. Keep the
+        // original expansion profile and vertical tangents at both ends.
+        const bend = v / (v + .105 * (1-v));
+        const offset = docked ? Math.max(0,tgt.left-notchLeft) *
+          (.5 - .5*Math.cos(Math.PI*bend) - sCurve) : 0;
+        const railL = lerp(notchLeft, tgt.left, sCurve) + offset;
+        const railR = lerp(notchRight, tgt.right, sCurve) + offset;
         let xL = lerp(tgt.left, railL, pPinch);
         let xR = lerp(tgt.right, railR, pPinch);
 
@@ -2245,7 +2262,9 @@
       gctx.clip();
 
       gctx.imageSmoothingEnabled = true;
-      gctx.imageSmoothingQuality = 'high';
+      // Bilinear sampling keeps the moving strips sharp without mipmap work
+      // for each narrow, differently scaled source rectangle.
+      gctx.imageSmoothingQuality = 'low';
 
       const snapW = snap.width;
       const snapH = snap.height;
@@ -2259,7 +2278,7 @@
 
         const u0 = clamp((y0 - virtualTop) * invEffH, 0, 1);
         const u1 = clamp((y1 - virtualTop) * invEffH, 0, 1);
-        const padY = 0.25;
+        const padY = i === SLICES-1 ? 0 : 1/genieDpr;
         const sy = u0 * snapH;
         const sh = Math.max(0.5, Math.min(snapH - sy, (u1 - u0) * snapH + (padY * invEffH) * snapH));
 
@@ -2313,6 +2332,7 @@
     }
 
     function finishGenie(isOpening, nowMs) {
+      if (docked) window.dispatchEvent(new CustomEvent('nelin-genie-time',{detail:st.genieDurationMs}));
       gctx.clearRect(0, 0, surfaceWidth, surfaceHeight);
       genieCanvas.classList.remove('visible');
       genieCanvas.style.removeProperty('opacity');
@@ -2725,6 +2745,7 @@
     });
 
     window.addEventListener('resize', () => {
+      endPrime();
       if (st.animatingGenie) finishGenie(st.genieMode === 'open',performance.now());
       welcome = null;
       resizeNotchCanvas();
@@ -3075,21 +3096,20 @@
     triggerReaction('happy', 1.1, true);
     tick(performance.now());
 
-    // Pre-warm fonts, Home SVG/PNG artwork decodes, welcome snapshot & GPU canvas surface
-    // cleanly right after load so the VERY FIRST tap opens at locked 60fps with zero stall!
+    // Prepare the actual clipped mesh and the live panel for two paints.
+    // The trigger stays available and a tap can take over on either frame.
     if (docked) {
-      const decodeImgs = () => Promise.all(
-        Array.from(document.querySelectorAll('img')).map((img) =>
-          typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()
-        )
-      );
-      document.fonts.ready.then(() => {
+      const artwork = Array.from(screenHome.querySelectorAll('img'), img => img.decode?.().catch(() => {}));
+      Promise.all([document.fonts.ready,...artwork]).then(() => {
         welcome = null;
-        requestAnimationFrame(() => {
-          prepareWelcome();
-          decodeImgs().then(() => {
-            if (!st.isOpen && !st.animatingGenie && !welcome) prepareWelcome();
-          });
+        prepareWelcome();
+        if (!welcome) return;
+        screenAgent.classList.add('genie-prime');
+        genieCanvas.classList.add('genie-prime');
+        drawSheet(welcome.snap,welcome.rect,.42);
+        primeFrame = requestAnimationFrame(() => {
+          drawSheet(welcome.snap,welcome.rect,.28);
+          primeFrame = requestAnimationFrame(endPrime);
         });
       });
     }

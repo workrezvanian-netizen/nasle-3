@@ -21,8 +21,37 @@
   <link rel="stylesheet" href="explorer.css" />
   <link rel="stylesheet" href="dock.css" />
   <link rel="stylesheet" href="pwa.css" />
+  <link rel="stylesheet" href="launch.css" />
 </head>
 <body>
+  <button type="button" id="welcome" aria-label="نگارخودرو، دیاگ نسل ۳. ورود به صفحهٔ اصلی">
+    <span class="launch-sky" aria-hidden="true">
+      <svg class="launch-silk" viewBox="0 0 1440 420" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="silkInk">
+            <stop stop-color="#2788fd"/><stop offset=".26" stop-color="#42d4ff"/>
+            <stop offset=".48" stop-color="#fff"/><stop offset=".72" stop-color="#327bff"/>
+            <stop offset="1" stop-color="#8f77fc"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#silkInk)" stroke-width="1.25"></g>
+      </svg>
+      <span class="launch-dial">
+        <svg viewBox="0 0 500 500" fill="none">
+          <circle cx="250" cy="250" r="205" stroke="#fff" stroke-width="1.3"/>
+          <circle cx="250" cy="250" r="216" stroke="#5d9ffa" stroke-width="6" stroke-dasharray="1 9.6" opacity=".52"/>
+          <circle cx="250" cy="250" r="240" stroke="#88bcff" stroke-width=".75" opacity=".38"/>
+          <g class="launch-orbit">
+            <circle cx="250" cy="250" r="205" stroke="#529fff" stroke-dasharray="88 1201" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="250" cy="250" r="205" stroke="#ff903f" stroke-dasharray="24 1265" stroke-dashoffset="-640" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="455" cy="250" r="5" fill="#287cf5" stroke="white" stroke-width="2"/>
+          </g>
+        </svg>
+      </span>
+      <span class="launch-name">دیاگ نسل ۳</span>
+    </span>
+    <img class="launch-logo" src="assets/negarkhodro.png" alt="نگارخودرو" width="311" height="90" fetchpriority="high">
+  </button>
   <div class="tablet-wrapper">
     <div class="tablet-frame">
       <div class="tablet-screen">
@@ -373,23 +402,29 @@
                 <div class="voice-sheet" id="voiceSheet" hidden>
                   <div class="voice-sheet-head">
                     <div class="voice-live-row">
-                      <div class="v-wave"><span></span><span></span><span></span><span></span><span></span></div>
-                      <span id="voiceStatusText">در حال شنیدن... (یا یک جمله نمونه را لمس کنید)</span>
+                      <span class="voice-indicator" aria-hidden="true"></span>
+                      <span id="voiceStatusText" role="status">آماده‌سازی میکروفون…</span>
                     </div>
                     <button class="sheet-close" aria-label="بستن ورودی صوتی" id="btnCloseVoice" type="button">✕</button>
                   </div>
-                  <div class="voice-presets">
-                    <button class="v-chip" data-text="دمای آب این ماشینو بخون و نمودارش رو نشون بده">«دمای آب این ماشینو بخون و نمودارش رو نشون بده»</button>
-                    <button class="v-chip" data-text="دور موتور رو بصورت زنده نشون بده">«دور موتور رو بصورت زنده نشون بده»</button>
-                    <button class="v-chip" data-text="چراغ چکم روشن شده برو ببین داستان چیه">«چراغ چکم روشن شده برو ببین داستان چیه»</button>
-                    <button class="v-chip" data-text="یه چکاپ هوشمند کامل از ماشین بگیر ببین وضعیت موتورش چطوره">«یه چکاپ هوشمند کامل از ماشین بگیر ببین وضعیت موتورش چطوره»</button>
-                    <button class="v-chip" data-text="ماشین صبح‌ها ریپ می‌زنه و تک‌کار می‌کنه، ببین کمپرسش سالمه یا نه">«ماشین صبح‌ها ریپ می‌زنه و تک‌کار می‌کنه، ببین کمپرسش سالمه یا نه»</button>
-                    <button class="v-chip" data-text="میخوام روی ماشین تیون بزنم و سنسور اکسیژن دومش رو حذف کنم">«میخوام روی ماشین تیون بزنم و سنسور اکسیژن دومش رو حذف کنم»</button>
-                  </div>
+                  <canvas id="voiceEqualizer" aria-hidden="true"></canvas>
+                  <div id="voiceTranscript" dir="rtl" aria-label="متن زندهٔ گفتار" aria-live="polite" aria-atomic="true"><span id="voiceFinal"></span><span id="voicePartial"></span></div>
+                  <button type="button" id="voiceFinish" disabled>پایان و ارسال</button>
+                  <details id="voiceExamples">
+                    <summary>نمونه فرمان‌ها</summary>
+                    <div class="voice-presets">
+                      <button class="v-chip" data-text="دمای آب این ماشینو بخون و نمودارش رو نشون بده">«دمای آب این ماشینو بخون و نمودارش رو نشون بده»</button>
+                      <button class="v-chip" data-text="دور موتور رو بصورت زنده نشون بده">«دور موتور رو بصورت زنده نشون بده»</button>
+                      <button class="v-chip" data-text="چراغ چکم روشن شده برو ببین داستان چیه">«چراغ چکم روشن شده برو ببین داستان چیه»</button>
+                      <button class="v-chip" data-text="یه چکاپ هوشمند کامل از ماشین بگیر ببین وضعیت موتورش چطوره">«یه چکاپ هوشمند کامل از ماشین بگیر ببین وضعیت موتورش چطوره»</button>
+                      <button class="v-chip" data-text="ماشین صبح‌ها ریپ می‌زنه و تک‌کار می‌کنه، ببین کمپرسش سالمه یا نه">«ماشین صبح‌ها ریپ می‌زنه و تک‌کار می‌کنه، ببین کمپرسش سالمه یا نه»</button>
+                      <button class="v-chip" data-text="میخوام روی ماشین تیون بزنم و سنسور اکسیژن دومش رو حذف کنم">«میخوام روی ماشین تیون بزنم و سنسور اکسیژن دومش رو حذف کنم»</button>
+                    </div>
+                  </details>
                 </div>
 
                 <div class="composer-bar">
-                  <button class="btn-mic" id="btnMic" type="button" title="دستور صوتی">
+                  <button class="btn-mic" id="btnMic" type="button" title="دستور صوتی" aria-label="دستور صوتی" aria-expanded="false" aria-controls="voiceSheet">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
                       <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
                       <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -458,12 +493,15 @@
   <script src="notch.js"></script>
   <script src="assistant.js"></script>
   <script src="explorer.js"></script>
+  <script src="voice-meter.js"></script>
   <script src="voice-orb.js"></script>
+  <script src="tinyasr.js"></script>
   <script src="app.js"></script>
   <script src="diag.js"></script>
   <script src="checkup.js"></script>
   <script src="home.js"></script>
   <script src="dock.js"></script>
+  <script src="launch.js"></script>
   <script src="pwa.js"></script>
 </body>
 </html>

@@ -1,0 +1,56 @@
+/* A short, skippable launch transition into the existing Ice Glass dashboard. */
+#welcome {
+  --dial:min(72vmin,620px);
+  position:fixed;inset:0;z-index:150;width:100%;height:100%;
+  border:0;background:none;cursor:pointer;overflow:hidden;
+  color:#1b437d;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#welcome:focus-visible {outline:3px solid #3476eb;outline-offset:-6px}
+.launch-sky {
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 42%,#fff 4%,#f6fcffe6 26%,transparent 62%),
+    radial-gradient(ellipse at 4% 12%,#f6fcff,transparent 58%),
+    linear-gradient(160deg,#d9f3ff 5%,#bcddff 61%,#d1dfff 79%,#f4fcff);
+}
+.launch-sky::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(transparent 65%,#eef9ff0a 78%,#f7fbffb3 100%);
+}
+.launch-dial {
+  position:absolute;display:block;width:var(--dial);height:var(--dial);
+  top:46%;left:50%;translate:-50% -50%;
+  border-radius:50%;
+  background:radial-gradient(circle,#ffffff00 15%,#f7fcff88 55%,#c7e6ff55 57.5%,transparent 60%);
+  animation:dial-wake .8s cubic-bezier(.16,.76,.22,1) both;
+}
+.launch-dial svg {width:100%;height:100%;display:block}
+.launch-orbit {transform-origin:center;animation:orbit-sweep 2.45s cubic-bezier(.32,.68,.32,1) both}
+.launch-silk {
+  position:absolute;left:-9%;width:118%;bottom:-1%;height:49%;
+  animation:silk-sweep 3s cubic-bezier(.18,.58,.24,1) both;
+}
+.launch-name {
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  position:absolute;top:calc(46% + var(--dial)*.087);left:0;right:0;
+  font:650 clamp(16px,calc(var(--dial)*.041),25px)/1.7 var(--font-sans);
+  animation:title-wake .62s .25s ease-out both;
+}
+.launch-name::before,.launch-name::after {
+  content:"";width:clamp(23px,6vmin,45px);height:1px;
+  background:linear-gradient(90deg,#4c94ecaa,transparent);
+}
+.launch-name::after {transform:rotate(180deg)}
+.launch-logo {
+  position:absolute;left:50%;top:calc(46% - var(--dial)*.046);
+  translate:-50% -50%;width:calc(var(--dial)*.53);height:auto;max-width:311px;
+  transform-origin:center;pointer-events:none;
+  animation:logo-wake .68s cubic-bezier(.2,.76,.28,1) both;
+}
+@media (max-aspect-ratio:3/4) {#welcome {--dial:min(94vw,590px)}}
+@keyframes dial-wake {from {opacity:0;transform:scale(.82)} to {opacity:1;transform:scale(1)}}
+@keyframes orbit-sweep {from {transform:rotate(-215deg)} to {transform:rotate(34deg)}}
+@keyframes silk-sweep {from {transform:translate3d(-5%,10%,0) scaleY(.8);opacity:.2}to {transform:translate3d(4%,0,0);opacity:1}}
+@keyframes title-wake {from {opacity:0;transform:translateY(12px)}to {opacity:1;transform:translateY(0)}}
+@keyframes logo-wake {from {opacity:.25;transform:translateY(15px) scale(.91)}to {opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce) {#welcome * {animation:none}}

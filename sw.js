@@ -2,7 +2,8 @@
    NegarKhodro Gen-3 Diag PWA Service Worker (Full Offline Cache-First Engine)
    ============================================================================ */
 
-const CACHE_NAME = 'negarkhodro-diag3-pwa-v1';
+const CACHE_PREFIX = 'negarkhodro-diag3-pwa-';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 
 const PRECACHE_URLS = [
   './',
@@ -16,12 +17,16 @@ const PRECACHE_URLS = [
   './explorer.css',
   './dock.css',
   './pwa.css',
+  './launch.css',
+  './launch.js',
+  './tinyasr.js',
   './scenarios.js',
   './diag-menu-data.js',
   './notch.js',
   './assistant.js',
   './explorer.js',
   './voice-orb.js',
+  './voice-meter.js',
   './app.js',
   './diag.js',
   './checkup.js',
@@ -57,7 +62,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -84,6 +89,20 @@ self.addEventListener('fetch', (event) => {
         return cached || networkFetch;
       })
     );
+    return;
+  }
+
+  // The decoder's idle warm-up is also the offline download. Keep a single
+  // transfer and let the dashboard install even when voice storage is full.
+  if (url.href === new URL('./assets/tinyasr/fa.data.js',self.location.href).href) {
+    const pack = caches.open(CACHE_NAME).then(async cache => {
+      const cached = await cache.match(req);
+      if (cached) return cached;
+      const response = await fetch(req);
+      if (response.ok) await cache.put(req,response.clone()).catch(() => {});
+      return response;
+    });
+    event.respondWith(pack);
     return;
   }
 

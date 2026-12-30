@@ -2364,60 +2364,117 @@
   function initVoice() {
     const btnMic = $('btnMic');
     const sheet = $('voiceSheet');
-    const statusText = $('voiceStatusText');
-    let recognition = null;
-    const presetHint = 'برای شبیه‌سازی فرمان صوتی، یک جمله را انتخاب کنید.';
+    const status = $('voiceStatusText');
+    const output = $('voiceTranscript');
+    const finish = $('voiceFinish');
+    const examples = $('voiceExamples');
+    const meter = window.DiagMeter;
+    let session, timer;
 
-    function stopVoice() {
-      sheet.hidden = true;
-      btnMic.classList.remove('listening');
-      if (recognition) {
-        recognition.onresult = recognition.onerror = recognition.onstart = recognition.onend = null;
-        try { recognition.abort(); } catch (_) {}
-        recognition = null;
+    // Prime the local decoder during idle time, without requesting a mic.
+    // If the user taps immediately, wait for the sheet to settle first.
+    function warmSpeech() {
+      if (!$('screenAgent').classList.contains('is-morphing')) {
+        window.DiagSpeech.prepare().catch(() => {});
       }
     }
+    window.addEventListener('load', async () => {
+      // Keep parsing the speech bundle off the logo transition's critical path.
+      await window.dashboardReady;
+      if (window.requestIdleCallback) requestIdleCallback(warmSpeech,{timeout:1500});
+      else setTimeout(warmSpeech,600);
+    }, {once:true});
+    window.addEventListener('nelin-agent-opened',warmSpeech,{once:true});
 
-    btnMic.addEventListener('click', () => {
-      const opening = sheet.hidden;
-      sheet.hidden = !opening;
-      btnMic.classList.toggle('listening', opening);
-
-      if (opening) {
-        statusText.textContent = presetHint;
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SR) {
-          try {
-            recognition = new SR();
-            recognition.lang = 'fa-IR';
-            recognition.interimResults = false;
-            statusText.textContent = 'در حال آماده‌سازی میکروفون…';
-            recognition.onstart = () => {
-              statusText.textContent = 'گوش می‌دهم… فارسی صحبت کنید یا یک نمونه را انتخاب کنید.';
-            };
-            recognition.onresult = (e) => {
-              const spoken = e.results[0][0].transcript;
-              stopVoice();
-              handleUserInput(spoken, true);
-            };
-            recognition.onerror = recognition.onend = () => {
-              statusText.textContent = presetHint;
-            };
-            recognition.start();
-          } catch (_) {
-            statusText.textContent = presetHint;
-          }
+    function setVoiceState(name, text) {
+      if (name !== 'listening') meter.stop();
+      sheet.dataset.state = name;
+      status.textContent = text;
+      btnMic.classList.toggle('listening',name === 'listening');
+      finish.disabled = name !== 'listening' && name !== 'error';
+      finish.textContent = name === 'error' ? 'تلاش دوباره' : 'پایان و ارسال';
+    }
+    function stopVoice() {
+      meter.stop();
+      clearTimeout(timer);
+      session?.cancel();
+      session = null;
+      sheet.hidden = true;
+      btnMic.setAttribute('aria-expanded','false');
+      btnMic.classList.remove('listening');
+      $('voiceFinal').textContent = $('voicePartial').textContent = '';
+    }
+    function failed(message) {
+      clearTimeout(timer);
+      session?.cancel();
+      session = null;
+      setVoiceState('error',message);
+    }
+    function sendVoice() {
+      if (!session || sheet.dataset.state !== 'listening') return;
+      clearTimeout(timer);
+      setVoiceState('finishing','در حال نهایی کردن متن…');
+      session.finish();
+    }
+    function startVoice() {
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+      examples.open = false;
+      btnMic.setAttribute('aria-expanded','true');
+      $('voiceFinal').textContent = $('voicePartial').textContent = '';
+      setVoiceState('starting','در انتظار دسترسی به میکروفون…');
+      session = window.DiagSpeech.listen({
+        listening(analyser) {
+          setVoiceState('listening','گوش می‌دهم، مدل در حال آماده‌سازی است…');
+          meter.start(analyser);
+        },
+        ready() {
+          setVoiceState('listening','گوش می‌دهم…');
+          timer = setTimeout(() => failed('صدایی نشنیدم. میکروفون را بررسی کن.'),20000);
+        },
+        pause: sendVoice,
+        level:meter.level,
+        update(words, live) {
+          $('voiceFinal').textContent = words;
+          $('voicePartial').textContent = live;
+          output.scrollTop = output.scrollHeight;
+          if (words || live) clearTimeout(timer);
+        },
+        done(text) {
+          if (!text) return failed('گفتار واضح نبود. دوباره صحبت کن.');
+          stopVoice();
+          handleUserInput(text,true);
+        },
+        error(error) {
+          const messages = {
+            NotAllowedError:'اجازهٔ میکروفون را در مرورگر فعال کن.',
+            NotFoundError:'میکروفونی پیدا نشد.',
+            NotReadableError:'میکروفون در دسترس نیست.',
+            NotSupportedError:'ورودی صدا را با Edge یا Chrome از فایل محلی یا HTTPS باز کن.'
+          };
+          failed(messages[error.name] || 'مدل فارسی بارگذاری نشد. فایل‌های پروژه را بررسی کن.');
+          console.warn('TinyASR',error);
         }
-      } else stopVoice();
+      });
+    }
+    btnMic.addEventListener('click', () => {
+      if (sheet.hidden) startVoice();
+      else if (sheet.dataset.state === 'listening') sendVoice();
+      else stopVoice();
     });
-
+    finish.addEventListener('click', () => {
+      if (sheet.dataset.state === 'error') startVoice();
+      else sendVoice();
+    });
     $('btnCloseVoice').addEventListener('click', stopVoice);
-
-    document.querySelectorAll('.v-chip').forEach((chip) => {
+    window.addEventListener('pagehide',stopVoice);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !sheet.hidden) stopVoice();
+    });
+    document.querySelectorAll('.v-chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        const spoken = chip.getAttribute('data-text');
         stopVoice();
-        handleUserInput(spoken, true);
+        handleUserInput(chip.dataset.text,true);
       });
     });
   }

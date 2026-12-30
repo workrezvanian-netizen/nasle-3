@@ -168,6 +168,57 @@
 }
 .sheet-close {width:32px;height:32px}
 .v-chip {font-size:13px;line-height:1.75}
+#voiceSheet {
+  color:#183964;
+  background:linear-gradient(145deg,#fff,#f1f8ff);
+  border:1px solid #fff;
+  padding:10px 13px;
+  text-align:right;
+  overscroll-behavior:contain;
+}
+#voiceSheet .voice-sheet-head {margin:0 0 6px;font-size:13px;color:#245287}
+#voiceSheet .sheet-close {flex:none;border-radius:50%;background:#dfedff;color:#254f84}
+#voiceSheet .voice-indicator {
+  display:block;width:8px;height:8px;border-radius:50%;background:#128dfb;
+  box-shadow:0 0 0 4px #1486fc14,0 0 9px #0ae4f987;margin-inline:4px;
+}
+#voiceEqualizer {
+  display:block;width:100%;height:clamp(42px,8vh,64px);margin:0 auto 6px;
+  max-width:440px;pointer-events:none;
+}
+#voiceSheet:not([data-state="listening"]) .voice-indicator,
+#voiceSheet[data-state="error"] :is(#voiceTranscript,#voiceEqualizer) {display:none}
+#voiceSheet[data-state="finishing"] #voiceEqualizer {visibility:hidden}
+#voiceTranscript {
+  font-size:clamp(15px,1.3vw,19px);
+  font-weight:580;
+  line-height:1.9;
+  min-height:3.8em;
+  max-height:5.7em;
+  overflow:auto;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  text-align:right;
+  margin-bottom:9px;
+}
+#voiceTranscript:not(:has(span:not(:empty)))::before {content:"اینجا حرف‌هات رو می‌نویسم…";color:#617998;font-weight:400;font-size:14px}
+#voicePartial {color:#185dce}
+#voiceFinish {
+  display:block;
+  width:100%;
+  min-height:39px;
+  padding:7px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:650;
+  color:white;
+  background:linear-gradient(140deg,#237afa,#1555e7);
+  border-radius:14px;
+  border:0;
+}
+#voiceFinish:disabled {background:#dce9fc;color:#526682;cursor:default}
+#voiceExamples summary {cursor:pointer;font-size:12px;padding:10px 2px 2px;color:#426087}
+#voiceExamples[open] summary {margin-bottom:7px}
 .vehicle-empty {
   flex:1;
   display:flex;

@@ -158,7 +158,7 @@
   if (sheet) {
     new MutationObserver(() => {
       el('voiceOrb').setAttribute('aria-expanded', String(!sheet.hidden));
-      el('voiceOrb').setAttribute('aria-label', sheet.hidden ? 'شروع فرمان صوتی' : 'بستن فرمان صوتی');
+      el('voiceOrb').setAttribute('aria-label', sheet.hidden ? 'شروع فرمان صوتی' : 'پایان فرمان صوتی');
       if (!sheet.hidden) el('btnCloseVoice').focus({ preventScroll: true });
     }).observe(sheet, { attributeFilter: ['hidden'] });
   }
@@ -314,7 +314,7 @@
 
   window.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (agent.classList.contains('active') && !agent.classList.contains('in-session') && sheet && !sheet.hidden) {
+    if (agent.classList.contains('active') && sheet && !sheet.hidden) {
       stopSpeech();
       el('btnMic').focus();
       event.preventDefault();

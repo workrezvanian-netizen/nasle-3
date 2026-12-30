@@ -33,9 +33,10 @@
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = ctx.strokeStyle = ink;
     const t = phase;
-    const pulse = listening * (5 + 6*sin(4*t));
+    const energy = window.DiagMeter.energy;
+    const pulse = listening * (2 + 23*energy);
     const radius = 224 + 5*sin(.84*t) + pulse;
-    const twist = 6*sin(1.13*t);
+    const twist = 6*sin(1.13*t) + 10*energy;
     const crest = 15*cos(1.6*t), dip = 15*sin(1.6*t);
     for (let i=0; i<56; i++) {
       const f = i/55;
@@ -74,7 +75,7 @@
     last = now;
     const expanded = orb.getAttribute('aria-expanded') === 'true';
     listening += (Number(expanded)-listening) * (1-Math.exp(-dt*7));
-    phase += dt * (.55 + .52*listening);
+    phase += dt * (.55 + .16*listening + .9*window.DiagMeter.energy);
     paint();
     frame = requestAnimationFrame(tick);
   }

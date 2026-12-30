@@ -29,7 +29,14 @@
 
   // 1. Register Service Worker for full offline caching & PWA installability
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-    window.addEventListener('load', () => {
+    // On the first visit, let the worker take control before loading the
+    // voice bundle. Keep the mic usable if installation is slow or blocked.
+    window.voiceCacheReady = new Promise(resolve => {
+      if (navigator.serviceWorker.controller) resolve();
+      else {
+        navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});
+        setTimeout(resolve,5000);
+      }
       navigator.serviceWorker.register('./sw.js', { scope: './' })
         .then((reg) => {
           reg.addEventListener('updatefound', () => {
@@ -42,9 +49,7 @@
             });
           });
         })
-        .catch(() => {
-          // Silently ignore on restricted contexts
-        });
+        .catch(() => resolve());
     });
   }
 
@@ -100,14 +105,15 @@
   window.addEventListener('online', () => showToast('اتصال اینترنت برقرار شد'));
 
   // 4. Support PWA Launcher Shortcuts (?open=diag | ?open=checkup | ?open=agent)
-  window.addEventListener('load', () => {
+  window.addEventListener('load', async () => {
+    await window.dashboardReady;
     const open = new URLSearchParams(location.search).get('open');
     if (open === 'diag') {
       document.getElementById('btnOpenDiag')?.click();
     } else if (open === 'checkup') {
       document.getElementById('btnOpenCheckup')?.click();
     } else if (open === 'agent') {
-      setTimeout(() => window.NelinDiagNotch?.openAssistant(), 240);
+      window.NelinDiagNotch?.openAssistant();
     }
   });
 })();

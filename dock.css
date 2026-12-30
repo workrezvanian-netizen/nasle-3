@@ -1,8 +1,11 @@
 /* A single non-interactive layer covers the full dashboard below both panes. */
 .docked {--edge-time: .38s cubic-bezier(.23,.48,.22,1)}
+.docked .genie-prime {opacity:.004;pointer-events:none}
+.docked #screenAgent.genie-prime {display:flex}
+.docked #genieCanvas.genie-prime {display:block}
 .docked #screenAgent.is-morphing,
 .docked #screenAgent.is-morphing * {pointer-events:none!important}
-.docked #screenAgent.is-morphing.is-opening #btnBackHome {pointer-events:auto!important}
+.docked #screenAgent.is-morphing.is-opening #btnBackHome {visibility:visible;pointer-events:auto!important}
 .docked #agentDepthScrim {
   pointer-events:none;
   background:rgb(13 34 68 / var(--home-dim,0));
@@ -27,28 +30,31 @@
   max-width:calc(var(--free) - 16px);
 }
 .docked.stacked:has(#screenAgent.active) .home-notice {--free:calc(100% - var(--rail) - 5px)}
-.docked #screenHome {container:dashboard / inline-size}
+.docked :is(#screenHome,.measure-home) {container:dashboard / inline-size}
 .docked :is(#screenDiag,#screenCheckup) {
   transition:margin-right var(--edge-time);
 }
-.docked :is(#screenHome,#screenDiag,#screenCheckup).beside-agent {
+.docked :is(#screenHome,.measure-home,#screenDiag,#screenCheckup).beside-agent {
   margin-right:calc(var(--rail) + var(--extra) + 10px);
 }
 .docked #screenDiag.beside-agent .diag-brand-grid,
 .docked #screenDiag.beside-agent .diag-node-grid {
   grid-template-columns:repeat(2,minmax(0,1fr));
 }
-.docked.stacked :is(#screenHome,#screenDiag,#screenCheckup).beside-agent {margin-right:calc(var(--rail) + 6px)}
+.docked.stacked :is(#screenHome,.measure-home,#screenDiag,#screenCheckup).beside-agent {margin-right:calc(var(--rail) + 6px)}
+.docked .measure-home {
+  position:absolute;inset:0;pointer-events:none;opacity:.004;
+}
 .docked .home-moving .dashboard {overflow:visible}
 /* Keep consistent luminous ice-glass cards in docked mode without tearing down
    backdrop-filter RenderSurfaces on Tap #1, and pre-warm transform layers! */
-.docked #screenHome :is(.tool,.dock) {
+.docked :is(#screenHome,.measure-home) :is(.tool,.dock) {
   backdrop-filter:none;
   -webkit-backdrop-filter:none;
   background:linear-gradient(150deg,#ffffffef,#f2faffb8 57%,#ffffffd6);
   contain:layout style;
 }
-.docked #screenHome :is(.identity,.link-state,.tool,.illustration,.caption,.arrow,.dock,.nav-item) {
+.docked :is(#screenHome,.measure-home) :is(.identity,.link-state,.tool,.illustration,.caption,.arrow,.dock,.nav-item) {
   transform-origin:0 0;
   will-change:transform;
 }
@@ -116,9 +122,10 @@
   .beside-agent.stack-tools .nav-item {min-height:37px;gap:0}
 }
 @media (max-width:699px) and (orientation:portrait) {
+  .beside-agent.stack-tools .tools {flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr))}
   .beside-agent.stack-tools .tool {
     grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;
-    height:clamp(80px,18vh,162px);gap:0;text-align:center;padding:6px 3px;
+    height:100%;max-height:162px;gap:0;text-align:center;padding:6px 3px;
   }
   .beside-agent.stack-tools .caption span,.beside-agent.stack-tools .arrow {display:none}
   .beside-agent.stack-tools .dock {display:grid;grid-template-columns:repeat(2,1fr)}
@@ -265,6 +272,15 @@
   #assistantDock #moreIdeas {padding:4px}
   #assistantDock #ideasList button {padding-block:3px}
   #assistantDock .chat-column {min-height:345px;gap:3px}
+  #screenAgent:not(.in-session) #assistantDock .chat-column:has(#voiceSheet:not([hidden])) {
+    min-height:0;gap:0;
+  }
+  #screenAgent #assistantDock #voiceOrb[aria-expanded=true] {
+    width:clamp(56px,calc(45cqh - 108px),108px);margin:7px auto;
+  }
+  #assistantDock #voiceSheet {padding:7px 10px;margin-bottom:6px}
+  #assistantDock #voiceTranscript {min-height:2em;max-height:3.8em;margin-bottom:6px}
+  #assistantDock #voiceExamples summary {padding-top:6px}
   #assistantDock .scan-heading {min-height:26px}
   #assistantDock #wholeCar {padding-block:1px;font-size:12px}
   #assistantDock #scanStage {--list-height:clamp(117px,27cqh,150px)}
@@ -386,6 +402,95 @@
 .stacked #foldDetails svg {transform:rotate(-90deg)}
 .stacked #sizeGrip {inset:auto 0 0;width:100%;height:22px;cursor:ns-resize}
 .stacked #sizeGrip::after {width:48px;height:5px}
+/* Portrait tablets use a wide, shallow companion and a vertical splitter. */
+.stacked.resizing {cursor:ns-resize}
+.top-dock #screenAgent.with-explorer {right:8px;border-radius:24px}
+.top-dock #agentDetails {min-height:0;padding-bottom:18px}
+.top-dock #agentDetails[inert] {display:none}
+.docked #screenAgent.in-session #assistantDock .chat-column {min-height:0}
+.docked.top-dock :is(#screenHome,.measure-home,#screenDiag,#screenCheckup).beside-agent {
+  margin-right:0;margin-top:calc(var(--top-space) + var(--extra));
+}
+.docked.top-dock :is(#screenHome,.measure-home).beside-agent {container:dashboard / size}
+.top-dock .measure-home {height:auto}
+.top-dock:has(#screenAgent.active) .home-notice {
+  left:50%;top:calc(40px + var(--rail-height) + var(--extra));max-width:90%;
+}
+.top-dock .beside-agent .mast {height:clamp(39px,12cqh,82px);padding-top:0}
+.top-dock .beside-agent .dashboard {gap:clamp(6px,2.2cqh,22px);padding-block:0 clamp(6px,2cqh,22px)}
+.top-dock .beside-agent .tools {
+  width:min(100%,1000px);max-width:1000px;flex:1;min-height:0;
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:clamp(7px,2.2cqh,22px);
+}
+.top-dock .beside-agent .tool {
+  height:100%;padding:clamp(8px,2.5cqh,25px);
+  grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;
+  border-radius:clamp(15px,4cqh,31px);gap:clamp(2px,1cqh,8px);
+}
+.top-dock .beside-agent .illustration {grid-column:span 2;width:100%;height:100%;min-height:0}
+.top-dock .beside-agent .caption h2 {font-size:clamp(14px,2.3cqw,22px)}
+.top-dock .beside-agent .nav-item {padding:clamp(6px,2cqh,14px) clamp(10px,2.5cqw,25px)}
+@container dashboard (max-height:465px) {
+  .top-dock .beside-agent .tool {
+    grid-template-columns:29% minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);gap:1.2cqw;
+  }
+  .top-dock .beside-agent .illustration {grid-column:1}
+  .top-dock .beside-agent .caption h2 {font-size:clamp(12px,2.15cqw,17px)}
+  .top-dock .beside-agent .dock {padding:4px}
+  .top-dock .beside-agent .arrow {width:23px}
+  .top-dock .beside-agent .brand-logo {width:min(17cqw,115px)}
+}
+@container dashboard (max-height:300px) {
+  .top-dock .beside-agent .caption span {display:none}
+}
+.top-dock #screenAgent:not(.in-session) #assistantDock .agent-workspace {
+  padding:0 clamp(18px,4cqw,42px) 12px;
+}
+.top-dock #screenAgent:not(.in-session) #assistantDock .chat-column {
+  display:grid;max-width:1000px;min-height:0;width:100%;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+  grid-template-rows:repeat(4,auto);align-content:safe center;
+  column-gap:5%;row-gap:0;padding:0;
+}
+.top-dock #assistantDock .hello {grid-area:1/1;text-align:right;font-size:clamp(17px,2.4cqw,23px)}
+.top-dock #assistantDock .chat-column:has(#voiceSheet[hidden]) .hello {display:block}
+.top-dock #assistantDock .hello span {display:inline;margin:0 0 0 4px;font-size:1.12em}
+.top-dock #screenAgent:not(.in-session) #assistantDock .chat-composer {grid-area:2/1;margin:7px 0 0}
+.top-dock #screenAgent:not(.in-session) #assistantDock .composer-bar {padding:5px 7px;gap:6px}
+.top-dock #assistantDock .composer-bar button {width:37px;height:37px;flex:none}
+.top-dock #assistantDock .composer-input {font-size:clamp(13px,1.7cqw,15px)}
+.top-dock #assistantDock .ideas {grid-area:3/1;margin:4px 0 0}
+.top-dock #assistantDock #ideasList {grid-area:4/1}
+.top-dock #assistantDock #ideasList button {padding:clamp(2px,calc(7cqh - 20px),9px) 0}
+.top-dock #assistantDock #ideasList .task-icon {width:24px;height:24px}
+.top-dock #assistantDock #ideasList .task-title strong {font-size:clamp(13px,1.8cqw,15px)}
+.top-dock #screenAgent #assistantDock #voiceOrb {
+  grid-area:1/2/5/3;width:min(51cqh,28cqw);margin:0 auto;
+}
+.top-dock #screenAgent:not(.in-session) #assistantDock .chat-column:has(#voiceSheet:not([hidden])) .chat-composer {
+  grid-area:1/1/-1/2;margin:0;
+}
+.top-dock #assistantDock #voiceSheet {max-height:calc(100cqh - 120px);margin-bottom:6px}
+.top-dock #screenAgent.in-session #assistantDock #voiceSheet {
+  min-width:min(400px,90cqw);width:70%;margin-inline:auto;
+}
+@container rail (max-height:520px) {
+  #assistantDock #voiceEqualizer {height:clamp(30px,10cqh,48px);margin:0}
+  #assistantDock #voiceSheet .voice-sheet-head {margin:0}
+  #assistantDock #voiceSheet {max-height:calc(100cqh - 130px)}
+  #assistantDock #voiceTranscript {max-height:3.8em}
+}
+@container rail (max-height:340px) {
+  .top-dock #assistantDock .agent-topbar {padding-block:4px;min-height:42px}
+  .top-dock #assistantDock .ideas {margin-top:0}
+  .top-dock #assistantDock #moreIdeas {padding:2px 0}
+  .top-dock #assistantDock #ideasList .task-icon {height:21px}
+  .top-dock #assistantDock #voiceTranscript {min-height:2em;max-height:2em;margin-bottom:4px}
+  .top-dock #assistantDock #voiceSheet {padding-block:4px}
+  .top-dock #assistantDock #voiceExamples summary {padding-block:2px}
+  .top-dock #assistantDock #voiceFinish {min-height:33px;padding:4px}
+}
 @media (prefers-reduced-motion:reduce) {
   .docked #screenAgent.with-explorer,.docked #agentDetails,.docked #agentDepthScrim {transition:none}
 }
