@@ -208,7 +208,7 @@
   mask-image:linear-gradient(transparent,black 8% 92%,transparent),linear-gradient(90deg,transparent,black 6% 94%,transparent);
   mask-composite:intersect;
 }
-#scanCar,#scanPart {
+#scanCar,#scanPart,#scanMacro {
   position:absolute;user-select:none;cursor:zoom-in;
   transform-origin:center;
   filter:drop-shadow(0 16px 10px #19498b3b);
@@ -222,6 +222,25 @@
   width:min(47cqw,100cqh);aspect-ratio:1;
   opacity:0;transform:scale(.4);pointer-events:none;cursor:pointer;
   transition:opacity .22s,transform .52s cubic-bezier(.43,0,.4,1);
+}
+#scanMacro {
+  width:min(46cqw,96cqh);aspect-ratio:1;
+  opacity:0;transform:scale(.42);pointer-events:none;cursor:zoom-out;
+  filter:drop-shadow(0 22px 18px #15428540);
+  transition:opacity .22s,transform .50s cubic-bezier(.43,0,.4,1);
+}
+.scan-macro-ring {
+  position:absolute;
+  width:min(45cqw,94cqh);aspect-ratio:1;
+  border-radius:50%;
+  border:1.5px dashed rgba(37,132,255,.32);
+  box-shadow:
+    inset 0 0 42px rgba(96,214,255,.22),
+    0 0 0 12px rgba(255,255,255,.24),
+    0 0 36px rgba(56,189,248,.18);
+  background:radial-gradient(circle,rgba(255,255,255,.62) 0%,rgba(224,244,255,.28) 54%,transparent 74%);
+  opacity:0;transform:scale(.55);pointer-events:none;
+  transition:opacity .38s ease,transform .58s cubic-bezier(.16,.84,.28,1);
 }
 .detail #scanCar {
   transform:scale(3.35) translate(var(--shift-x),var(--shift-y));
@@ -241,9 +260,60 @@
   36% {opacity:.85}
   100% {transform:scale(1.7);opacity:0}
 }
+@keyframes macroSwap {
+  0% {opacity:0;transform:scale(.82)}
+  100% {opacity:1;transform:scale(1)}
+}
+@keyframes macroRingPulse {
+  0% {transform:scale(.45);opacity:0}
+  42% {opacity:.92}
+  100% {transform:scale(1.52);opacity:0}
+}
 .detail #scanPart {
   pointer-events:auto;opacity:1;transform:scale(1);
   transition:transform .61s cubic-bezier(.15,.83,.3,1.04) .29s,opacity .36s .27s;
+}
+/* Level-3 Component Close-Up Macro Zoom (camera dives straight into the chosen part!) */
+.detail.part-zoom #scanPart {
+  transform:scale(2.85) translate(var(--part-shift-x,0%),var(--part-shift-y,0%));
+  opacity:0;pointer-events:none;
+  transition:transform .66s cubic-bezier(.28,.11,.08,1),opacity .30s .16s;
+}
+.detail.part-zoom-out #scanPart {
+  transition:transform .58s cubic-bezier(.22,.82,.26,1),opacity .32s .08s;
+}
+.detail.part-zoom #scanMacro {
+  pointer-events:auto;opacity:1;transform:scale(1);
+  transition:transform .58s cubic-bezier(.15,.83,.3,1.04) .20s,opacity .34s .18s;
+}
+.detail.part-zoom #scanMacro.swapping {
+  animation:macroSwap .34s cubic-bezier(.16,.86,.28,1.03) both;
+}
+.detail.part-zoom .scan-macro-ring {
+  opacity:1;transform:scale(1);
+  transition:opacity .42s .18s ease,transform .62s cubic-bezier(.16,.84,.28,1) .16s;
+}
+.detail.part-zoom .scan-art::after {
+  content:"";position:absolute;
+  width:min(32cqw,70cqh);aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 28px #38bdf8cc,inset 0 0 36px #7dd3fc90;
+  border:2px solid #e0f7ff;
+  animation:macroRingPulse .58s cubic-bezier(.2,.6,.35,1) .12s both;
+  opacity:0;pointer-events:none;z-index:2;
+}
+.detail.part-zoom .scan-lines {
+  opacity:0;pointer-events:none;
+  transition:opacity .22s ease;
+}
+.detail:not(.part-zoom) .scan-lines {
+  opacity:1;
+  transition:opacity .32s .26s ease;
+}
+.detail.part-zoom .scan-label:not([aria-pressed="true"]) {
+  opacity:.84;
+}
+.detail.part-zoom .scan-label:not([aria-pressed="true"]):hover {
+  opacity:1;
 }
 .scan-base {
   position:absolute;bottom:2%;width:min(59cqw,165cqh);height:30%;
@@ -426,6 +496,8 @@
   .scan-art {bottom:calc(var(--list-height) + 10px)}
   #scanCar {width:min(96cqw,148cqh)}
   #scanPart {width:min(96cqw,100cqh)}
+  #scanMacro {width:min(88cqw,96cqh)}
+  .scan-macro-ring {width:min(86cqw,94cqh)}
   .scan-base {width:min(89cqw,144cqh)}
   .scan-lines path {display:none}
   .scan-lines text {display:block;text-anchor:middle;fill:white;font-size:12px;font-weight:650}
@@ -484,6 +556,6 @@
   #inspection {min-height:43px;padding-block:2px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .with-explorer #agentWelcome *,#voiceOrb::before,.with-explorer #assistantTabs button,.detail .scan-art::before {animation:none!important;transition:none!important}
+  .with-explorer #agentWelcome *,#voiceOrb::before,.with-explorer #assistantTabs button,.detail .scan-art::before,.detail.part-zoom .scan-art::after,#scanMacro {animation:none!important;transition:none!important}
   #screenAgent.with-explorer.tasks-reveal #ideasList button {opacity:1;transform:none;filter:none}
 }

@@ -12,11 +12,13 @@
   const stage = el('scanStage');
   const car = el('scanCar');
   const part = el('scanPart');
+  const macro = el('scanMacro');
   const labels = el('scanLabels');
   const lines = stage?.querySelector('svg');
   const homeTitle = el('scanTitle')?.textContent || 'کدوم بخش رو بررسی کنیم؟';
   const sheet = el('voiceSheet');
   const back = el('wholeCar');
+  const backArrowSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>';
   const inspect = el('runInspection');
   const ideas = el('agentWelcome').querySelector('.tasks');
   const starters = new Map([...ideas.children].map(b => [b.dataset.starter, b]));
@@ -120,7 +122,7 @@
   let selected = null;
   let secondSet = false;
 
-  // Keep the 3x2 mechanical assembly sprite preloaded for smooth cutaway zoom-in
+  // Keep the 3x2 mechanical assembly sprite preloaded for smooth Level-2 cutaway zoom-in
   const assemblies = new Image();
   function drawAssembly() {
     if (!current || !assemblies.naturalWidth || !part) return;
@@ -133,6 +135,46 @@
   }
   assemblies.onload = drawAssembly;
   assemblies.src = 'assets/subsystems.png';
+
+  // Level-3 ultra-detailed component close-up sprite sheets (6 sheets x 4 parts = 24 parts!)
+  const partSheets = new Map();
+  function preloadPartSheet(tile) {
+    if (partSheets.has(tile)) return partSheets.get(tile);
+    const img = new Image();
+    img.onload = () => {
+      if (current && selected && current.tile === tile) drawMacro();
+    };
+    img.src = `assets/parts-${tile}.png`;
+    partSheets.set(tile, img);
+    return img;
+  }
+
+  function drawMacro() {
+    if (!current || !selected || !macro) return;
+    const sheetImg = preloadPartSheet(current.tile);
+    const idx = current.parts.indexOf(selected);
+    if (idx < 0) return;
+    const ctx = macro.getContext('2d');
+    ctx.clearRect(0, 0, macro.width, macro.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    if (sheetImg.complete && sheetImg.naturalWidth > 0) {
+      const tw = sheetImg.naturalWidth / 2;
+      const th = sheetImg.naturalHeight / 2;
+      ctx.drawImage(sheetImg, (idx % 2) * tw, Math.floor(idx / 2) * th,
+        tw, th, 0, 0, macro.width, macro.height);
+    } else if (assemblies.naturalWidth > 0) {
+      // Instant zoomed fallback crop from subsystems.png if high-res sheet is still decoding
+      const w = assemblies.naturalWidth / 3;
+      const h = assemblies.naturalHeight / 2;
+      const cx = (current.tile % 3) * w + (selected.x / 100) * w;
+      const cy = Math.floor(current.tile / 3) * h + (selected.y / 100) * h;
+      const crop = Math.min(w, h) * 0.48;
+      const sx = Math.max((current.tile % 3) * w, Math.min((current.tile % 3 + 1) * w - crop, cx - crop / 2));
+      const sy = Math.max(Math.floor(current.tile / 3) * h, Math.min((Math.floor(current.tile / 3) + 1) * h - crop, cy - crop / 2));
+      ctx.drawImage(assemblies, sx, sy, crop, crop, 0, 0, macro.width, macro.height);
+    }
+  }
 
   function cycleIdeas() {
     const keys = Object.keys(prompts);
@@ -163,11 +205,17 @@
     }).observe(sheet, { attributeFilter: ['hidden'] });
   }
 
+  function setBackLabel(text) {
+    if (!back) return;
+    back.innerHTML = backArrowSvg + text;
+  }
+
   function updateInspection(item) {
+    const wasZoomed = !!selected;
     selected = item;
     el('componentName').textContent = item ? item.label : current.label;
     el('componentNote').textContent = !item
-      ? 'برای دیدن جزئیات، یکی از قطعه‌ها را انتخاب کن.'
+      ? 'برای زوم و دیدن جزئیات بیشتر، یکی از قطعه‌ها را انتخاب کن.'
       : item.note || 'تست کمپرس هر چهار سیلندر را با هم مقایسه می‌کند.';
     inspect.textContent = item?.action || current.action;
     inspect.dataset.channelIds = item?.channels || '';
@@ -179,6 +227,30 @@
       labels.children[index]?.setAttribute('aria-pressed', String(point === item));
       lines.children[index]?.classList.toggle('picked', point === item);
     });
+
+    // Level-3 Macro Zoom choreography: dive smoothly onto the selected part!
+    if (item) {
+      part.style.setProperty('--part-shift-x', (50 - item.x) + '%');
+      part.style.setProperty('--part-shift-y', (50 - item.y) + '%');
+      drawMacro();
+      macro?.setAttribute('aria-label', item.label + ' — نمای نزدیک با جزئیات');
+      vehicle.classList.remove('part-zoom-out');
+      vehicle.classList.add('part-zoom');
+      if (wasZoomed && macro) {
+        macro.classList.remove('swapping');
+        void macro.offsetWidth;
+        macro.classList.add('swapping');
+      }
+      el('scanTitle').innerHTML = `${item.label} <span class="scan-zoom-badge">نمای جزئیات</span>`;
+      setBackLabel(current.label);
+    } else {
+      macro?.classList.remove('swapping');
+      if (wasZoomed) vehicle.classList.add('part-zoom-out');
+      vehicle.classList.remove('part-zoom');
+      el('scanTitle').textContent = current.title;
+      setBackLabel('نمای خودرو');
+      requestAnimationFrame(placeMarkers);
+    }
   }
 
   function choose(item) {
@@ -188,14 +260,17 @@
     }
     stopSpeech();
     current = item;
+    // Preload this subsystem's 4 high-detail Level-3 close-up renders immediately!
+    preloadPartSheet(item.tile);
     // Focus the original car on the chosen coordinate, then reveal the full 3D assembly.
     car.style.setProperty('--shift-x', (50 - item.x) + '%');
     car.style.setProperty('--shift-y', (50 - item.y) + '%');
     drawAssembly();
     part.setAttribute('aria-label', item.title);
-    vehicle.classList.remove('zoom-out');
+    vehicle.classList.remove('zoom-out', 'part-zoom', 'part-zoom-out');
     vehicle.classList.add('detail');
     el('scanTitle').textContent = item.title;
+    setBackLabel('نمای خودرو');
     back.hidden = el('inspection').hidden = false;
     buildMap();
     updateInspection(null);
@@ -206,9 +281,11 @@
     if (!current) return;
     const source = current;
     current = selected = null;
+    macro?.classList.remove('swapping');
     vehicle.classList.toggle('zoom-out', returnFocus);
-    vehicle.classList.remove('detail');
+    vehicle.classList.remove('detail', 'part-zoom', 'part-zoom-out');
     el('scanTitle').textContent = homeTitle;
+    setBackLabel('نمای خودرو');
     back.hidden = el('inspection').hidden = true;
     buildMap();
     if (returnFocus) labels.children[sections.indexOf(source)]?.focus({ preventScroll: true });
@@ -304,7 +381,14 @@
       });
     }
   }
-  back?.addEventListener('click', () => showCar());
+  // Clicking the macro close-up canvas zooms smoothly back out to its subsystem assembly!
+  macro?.addEventListener('click', () => {
+    if (current && selected) updateInspection(null);
+  });
+  back?.addEventListener('click', () => {
+    if (current && selected) updateInspection(null);
+    else showCar();
+  });
 
   window.addEventListener('nelin-agent-closed', () => {
     secondSet = false;
@@ -317,6 +401,10 @@
     if (agent.classList.contains('active') && sheet && !sheet.hidden) {
       stopSpeech();
       el('btnMic').focus();
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    } else if (checkupScreen?.classList.contains('active') && current && selected) {
+      updateInspection(null);
       event.preventDefault();
       event.stopImmediatePropagation();
     } else if (checkupScreen?.classList.contains('active') && current) {

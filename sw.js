@@ -3,7 +3,7 @@
    ============================================================================ */
 
 const CACHE_PREFIX = 'negarkhodro-diag3-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v3';
 
 const PRECACHE_URLS = [
   './',
@@ -43,6 +43,12 @@ const PRECACHE_URLS = [
   './assets/vehicle.svg',
   './assets/vehicle-scan.png',
   './assets/subsystems.png',
+  './assets/parts-0.png',
+  './assets/parts-1.png',
+  './assets/parts-2.png',
+  './assets/parts-3.png',
+  './assets/parts-4.png',
+  './assets/parts-5.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-512-maskable.png',
