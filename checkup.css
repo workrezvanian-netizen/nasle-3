@@ -92,11 +92,21 @@
   color: #ffffff;
 }
 .checkup-vehicle-panel #inspection {
-  background: linear-gradient(150deg, #fffffff2, #ffffffc4 57%, #ffffffe6);
-  backdrop-filter: blur(20px) saturate(1.15);
-  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  background: linear-gradient(155deg, #fffffff5, #eef7ffde 58%, #ffffffeb);
+  backdrop-filter: blur(20px) saturate(1.18);
+  -webkit-backdrop-filter: blur(20px) saturate(1.18);
   border: 1.5px solid #ffffff;
   box-shadow: var(--edges);
+}
+.checkup-vehicle-panel.shutter-open #scanStage {
+  min-height: 230px;
+}
+#screenCheckup.beside-agent .shutter-columns {
+  grid-template-columns: 1fr;
+  max-height: 178px;
+}
+#screenCheckup.beside-agent .shutter-toggle-text {
+  display: none;
 }
 .checkup-vehicle-panel #wholeCar {
   background: var(--frost);

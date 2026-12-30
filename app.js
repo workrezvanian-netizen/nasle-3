@@ -624,7 +624,7 @@
       .replace(/۱/g, '1').replace(/۲/g, '2');
 
     if (norm.includes('همه پارامتر') || norm.includes('10 پارامتر') || norm.includes('۱۰ پارامتر') || norm.includes('کل پارامتر')) {
-      return DATA.liveParamsCatalog.map((p) => p.id);
+      return DATA.liveParamsCatalog.slice(0, 10).map((p) => p.id);
     }
 
     const found = [];
@@ -747,9 +747,9 @@
           <h3>پایش زنده پارامترهای موتور (${ecu.vehicle} • ${ecu.ecu})</h3>
           <span class="tag tag-ok">● ${paramIds.length} پارامتر فعال</span>
         </div>
-        <div style="font-size:11.2px;color:var(--text-secondary);">۱۰ پارامتر پرکاربرد (برای افزودن یا حذف همزمان لمس کنید یا در چت بنویسید):</div>
+        <div style="font-size:11.2px;color:var(--text-secondary);">پارامترهای سریع (برای افزودن یا حذف همزمان لمس کنید یا در چت بنویسید):</div>
         <div class="param-picker-bar" id="paramPickerBar">
-          ${DATA.liveParamsCatalog.map((p) => `
+          ${DATA.liveParamsCatalog.filter((p, idx) => idx < 10 || paramIds.includes(p.id)).map((p) => `
             <button type="button" class="param-pill-btn ${paramIds.includes(p.id) ? 'active' : ''}" data-pid="${p.id}">
               ${p.shortFa}
             </button>
@@ -2479,6 +2479,154 @@
     });
   }
 
+  // =========================================================================
+  // INTERACTIVE ACTUATOR TEST SCENARIO (TRIGGERED FROM CHECKUP SHUTTER)
+  // =========================================================================
+  async function startActuatorTestScenario(act) {
+    const runId = ++state.runId;
+    stopLiveTimers();
+    const promptText = `اجرای تست عملگر: ${act.name}${act.contextName ? ` (${act.contextName})` : ''}`;
+    addUserBubble(promptText, false);
+
+    try {
+      const plan = await createTaskPlan(
+        `برنامه تست عملگر ایمن: ${act.name}`,
+        [
+          state.vehicle ? `اتصال به ECU فعال (${state.vehicle.ecu})` : 'شناسایی خودرو و ECU از ابتدا',
+          'بررسی پیش‌شرط ایمنی عملگر و اخذ تأیید کاربر',
+          `ارسال فرمان فعال‌سازی ${act.code || 'IOControl'} و بررسی پاسخ عملگر`
+        ],
+        1500,
+        runId
+      );
+
+      plan.setStep(0, 'active');
+      const ecu = await resolveVehicleFromZero(runId);
+      plan.setStep(0, 'done');
+
+      plan.setStep(1, 'active');
+      const precondText = act.precond || 'سوئیچ باز، خودرو متوقف و ولتاژ باتری بالای ۱۲ ولت';
+      const approved = await askUserPermission({
+        title: `تأیید ایمنی تست عملگر: ${act.name}`,
+        tierLabel: 'تست عملگر (سطح ۱)',
+        isTier2: false,
+        desc: `پیش از ارسال فرمان مستقیم <strong>${escapeHtml(act.code || 'IOControl 0x2F')}</strong> به ECU خودروی <strong>${escapeHtml(ecu.vehicle)}</strong>، آماده بودن شرایط ایمنی را تأیید کنید:`,
+        checks: [
+          `پیش‌شرط اجرا: ${precondText}`,
+          act.note || 'عملگر به‌صورت موقت و کنترل‌شده تحریک شده و پس از اتمام به حالت عادی برمی‌گردد.'
+        ],
+        allowLabel: 'تأیید و فعال‌سازی عملگر',
+        denyLabel: 'انصراف'
+      }, runId);
+
+      if (!approved) {
+        plan.completeAll();
+        setBusChip('idle', 'دانگل متصل');
+        addAgentBubble(`اجرای تست عملگر <strong>${escapeHtml(act.name)}</strong> با درخواست شما لغو شد و هیچ فرمانی به ECU ارسال نشد.`);
+        return;
+      }
+      plan.setStep(1, 'done');
+
+      plan.setStep(2, 'active');
+      $('stageContent').innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <h3>تست عملگر فعال: ${escapeHtml(act.name)}</h3>
+            <span class="tag tag-warn" id="actLiveTag">در حال تحریک عملگر...</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
+            بخش: <strong>${escapeHtml(act.contextName || 'چکاپ خودرو')}</strong> • سرویس: <span class="mono">${escapeHtml(act.code || 'UDS 0x2F')}</span> • ECU: <strong>${escapeHtml(ecu.ecu)}</strong>
+          </div>
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-lbl">پیش‌شرط ایمنی</div>
+              <div style="font-size:13px;font-weight:750;color:var(--ok);margin-top:4px;">✓ ${escapeHtml(precondText)}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">وضعیت فرمان ECU</div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--nk-blue);margin-top:4px;" id="actLiveState">ارسال پالس فعال‌سازی (0%)</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      await runToolStep({
+        toolName: 'ecu_actuator_io_control',
+        tier: 'سطح ۱ (عملگر ایمن)',
+        runningTitle: `در حال فعال‌سازی ${act.name}...`,
+        doneTitle: `تست عملگر «${act.name}» با پاسخ مثبت تکمیل شد`,
+        args: { node_path: ecu.node_path, actuator_id: act.code || 'IO_CTRL', duration_sec: 4 },
+        logs: [
+          `بررسی شرایط ایمنی روی ${ecu.protocol} (${precondText}) ✓`,
+          `ارسال درخواست IOControl (${act.code || '0x2F'}) به ${ecu.ecu}`,
+          act.feedback || 'دریافت پاسخ مثبت ECU (0x6F) و تأیید عملکرد مکانیکی/الکتریکی عملگر',
+          'بازگرداندن کنترل عملگر به حالت خودکار ECU (Return Control to ECU) ✓'
+        ],
+        output: {
+          actuator: act.name,
+          code: act.code || 'IO_CTRL',
+          ecu_response: '0x6F POSITIVE',
+          result: 'PASS',
+          feedback: act.feedback || 'عملکرد طبیعی و بدون خطای مدار'
+        },
+        durationMs: 2600,
+        showProgress: true,
+        busLabel: `اجرای عملگر: ${act.name}...`,
+        onProgress: (p) => {
+          const st = $('actLiveState');
+          if (st) st.textContent = p < 0.85 ? `عملگر فعال است (${Math.round(p * 100)}%)` : 'بازگشت کنترل به ECU...';
+        }
+      }, runId);
+      plan.completeAll();
+
+      const liveTag = $('actLiveTag');
+      if (liveTag) {
+        liveTag.className = 'tag tag-ok';
+        liveTag.textContent = '✓ عملکرد تأیید شد';
+      }
+      const st = $('actLiveState');
+      if (st) {
+        st.style.color = 'var(--ok)';
+        st.textContent = 'پاسخ مثبت ECU (تست موفق)';
+      }
+
+      $('stageContent').innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <h3>نتیجه تست عملگر: ${escapeHtml(act.name)}</h3>
+            <span class="tag tag-ok">✓ سالم / پاسخ مثبت</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
+            خودرو: <strong>${escapeHtml(ecu.vehicle)} (${escapeHtml(ecu.ecu)})</strong> • کد عملگر: <span class="mono">${escapeHtml(act.code || 'IO_CTRL')}</span>
+          </div>
+          <div class="metrics-row" style="margin-bottom:12px;">
+            <div class="metric-box">
+              <div class="metric-lbl">پاسخ واحد کنترل</div>
+              <div style="font-size:14px;font-weight:800;color:var(--ok);margin-top:4px;">پاسخ مثبت (0x6F)</div>
+              <div class="metric-sub">بازگشت خودکار به حالت نرمال انجام شد</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-lbl">بازخورد فنی مشاهده‌شده</div>
+              <div style="font-size:13px;font-weight:700;color:var(--nk-blue);margin-top:4px;">${escapeHtml(act.feedback || 'عملگر به فرمان ECU واکنش کامل و پایدار نشان داد.')}</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;">
+            <strong>تأییدیه ایمنی:</strong> کنترل عملگر با موفقیت به ECU بازگردانده شد و هیچ کد خطای جدیدی ثبت نگردید.
+          </div>
+        </div>
+      `;
+
+      setBusChip('idle', 'دانگل متصل');
+      notchReact('happy', 1.4, true);
+      addAgentBubble(
+        `تست عملگر <strong>${escapeHtml(act.name)}</strong> با موفقیت اجرا شد. ${escapeHtml(act.feedback || 'پاسخ ECU مثبت بود و کنترل مجدداً به حالت خودکار برگشت.')}`,
+        [
+          { label: 'اجرای مجدد تست', accent: true, onClick: () => startActuatorTestScenario(act) }
+        ]
+      );
+    } catch (_) { /* cancelled */ }
+  }
+
   function bindNavigation() {
     const runInAssistant = (action) => {
       if (window.NelinDiagNotch && !window.NelinDiagNotch.isOpen()) {
@@ -2486,6 +2634,19 @@
         window.NelinDiagNotch.openAssistant();
       } else {
         action();
+      }
+    };
+
+    // Bridge for Checkup shutter suggestions (live parameters & safe actuator tests)
+    window.NelinCheckupBridge = {
+      openParams: (ids, requestText) => {
+        const valid = (ids || []).filter((id) => !!getParamDef(id));
+        if (!valid.length) return;
+        runInAssistant(() => startMultiParamScenario(valid, requestText));
+      },
+      openActuator: (act) => {
+        if (!act || !act.name) return;
+        runInAssistant(() => startActuatorTestScenario(act));
       }
     };
 
