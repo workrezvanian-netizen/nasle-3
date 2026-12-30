@@ -303,57 +303,68 @@
                 </div>
                 <svg class="scan-lines" aria-hidden="true"></svg>
                 <div id="scanLabels"></div>
+
+                <!-- Level-3 Side Roller-Shutter Recommendations Panel (replaces sibling labels in detail view) -->
+                <aside id="partSidePanel" class="part-side-panel" aria-label="پارامترها و تست عملگرهای پیشنهادی" aria-hidden="true">
+                  <div class="side-panel-sheen" aria-hidden="true"></div>
+                  <header class="side-panel-head">
+                    <div class="side-panel-title-wrap">
+                      <span class="side-panel-kicker">پیشنهاد هوشمند عیب‌یابی</span>
+                      <h3 id="sidePanelTitle">پارامترها و عملگرها</h3>
+                    </div>
+                    <div class="side-filter-pills" id="sideFilterPills" role="tablist" aria-label="فیلتر لیست">
+                      <button type="button" role="tab" class="side-filter-btn active" data-filter="all" aria-selected="true">همه</button>
+                      <button type="button" role="tab" class="side-filter-btn" data-filter="params" aria-selected="false">پارامترها</button>
+                      <button type="button" role="tab" class="side-filter-btn" data-filter="actuators" aria-selected="false">عملگرها</button>
+                    </div>
+                  </header>
+
+                  <div class="side-panel-scroll" id="sidePanelScroll">
+                    <section class="side-acc-group is-params open" id="accGroupParams" aria-label="پارامترهای پیشنهادی">
+                      <div class="side-acc-head">
+                        <button type="button" class="side-acc-toggle" data-acc="params" aria-expanded="true" aria-controls="accBodyParams">
+                          <span class="sg-dot sg-param" aria-hidden="true"></span>
+                          <span class="side-acc-label">پارامترهای زنده پیشنهادی</span>
+                          <span class="sg-count" id="paramCount"></span>
+                          <svg class="side-acc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <button type="button" class="shutter-all-btn" id="runAllSuggestedParams" title="پایش همزمان تمام پارامترهای این قطعه">
+                          پایش همه
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                        </button>
+                      </div>
+                      <div class="side-acc-body" id="accBodyParams">
+                        <div class="side-acc-inner">
+                          <div class="shutter-list" id="suggestedParamsList"></div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <section class="side-acc-group is-actuators open" id="accGroupActuators" aria-label="تست عملگرهای پیشنهادی">
+                      <div class="side-acc-head">
+                        <button type="button" class="side-acc-toggle" data-acc="actuators" aria-expanded="true" aria-controls="accBodyActuators">
+                          <span class="sg-dot sg-act" aria-hidden="true"></span>
+                          <span class="side-acc-label">تست عملگرهای پیشنهادی</span>
+                          <span class="sg-count" id="actCount"></span>
+                          <svg class="side-acc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <span class="shutter-safety-badge">تست ایمن ECU</span>
+                      </div>
+                      <div class="side-acc-body" id="accBodyActuators">
+                        <div class="side-acc-inner">
+                          <div class="shutter-list" id="suggestedActuatorsList"></div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </aside>
               </div>
               <div id="inspection" hidden>
-                <div class="inspection-top">
-                  <div class="inspection-meta" aria-live="polite" aria-atomic="true">
-                    <h3 id="componentName"></h3>
-                    <p id="componentNote"></p>
-                  </div>
-                  <div class="inspection-actions">
-                    <button type="button" id="toggleShutter" class="shutter-toggle-btn" aria-expanded="false" aria-controls="shutterBody" title="باز و بسته کردن لیست پارامتر و عملگرهای پیشنهادی">
-                      <svg class="shutter-bars-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M4 6h16M4 12h16M4 18h16"/>
-                      </svg>
-                      <span class="shutter-toggle-text">پارامتر و عملگر</span>
-                      <span class="shutter-count-pill" id="shutterCountPill"></span>
-                      <svg class="shutter-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
-                    <button type="button" id="runInspection"></button>
-                  </div>
+                <div aria-live="polite" aria-atomic="true">
+                  <h3 id="componentName"></h3>
+                  <p id="componentNote"></p>
                 </div>
-                <div id="shutterBody" class="shutter-body" role="region" aria-label="پارامترها و تست عملگرهای پیشنهادی">
-                  <div class="shutter-inner">
-                    <div class="shutter-sheen" aria-hidden="true"></div>
-                    <div class="shutter-columns">
-                      <section class="shutter-group shutter-params" aria-label="پارامترهای پیشنهادی">
-                        <header class="shutter-group-head">
-                          <span class="shutter-group-title">
-                            <span class="sg-dot sg-param" aria-hidden="true"></span>
-                            پارامترهای پیشنهادی
-                            <span class="sg-count" id="paramCount"></span>
-                          </span>
-                          <button type="button" class="shutter-all-btn" id="runAllSuggestedParams" title="پایش همزمان تمام پارامترهای این بخش">
-                            پایش همه
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-                          </button>
-                        </header>
-                        <div class="shutter-list" id="suggestedParamsList"></div>
-                      </section>
-                      <section class="shutter-group shutter-actuators" aria-label="تست عملگرهای پیشنهادی">
-                        <header class="shutter-group-head">
-                          <span class="shutter-group-title">
-                            <span class="sg-dot sg-act" aria-hidden="true"></span>
-                            تست عملگرهای پیشنهادی
-                            <span class="sg-count" id="actCount"></span>
-                          </span>
-                          <span class="shutter-safety-badge">تست ایمن ECU</span>
-                        </header>
-                        <div class="shutter-list" id="suggestedActuatorsList"></div>
-                      </section>
-                    </div>
-                  </div>
-                </div>
+                <button type="button" id="runInspection"></button>
               </div>
             </section>
           </div>

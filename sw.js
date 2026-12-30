@@ -3,7 +3,7 @@
    ============================================================================ */
 
 const CACHE_PREFIX = 'negarkhodro-diag3-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v5';
+const CACHE_NAME = CACHE_PREFIX + 'v7';
 
 const PRECACHE_URLS = [
   './',

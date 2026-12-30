@@ -20,9 +20,12 @@
   const back = el('wholeCar');
   const backArrowSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg>';
   const inspect = el('runInspection');
-  const toggleShutterBtn = el('toggleShutter');
-  const shutterBody = el('shutterBody');
-  const shutterCountPill = el('shutterCountPill');
+  const partSidePanel = el('partSidePanel');
+  const sidePanelTitle = el('sidePanelTitle');
+  const sidePanelScroll = el('sidePanelScroll');
+  const sideFilterPills = el('sideFilterPills');
+  const accGroupParams = el('accGroupParams');
+  const accGroupActuators = el('accGroupActuators');
   const paramCountEl = el('paramCount');
   const actCountEl = el('actCount');
   const suggestedParamsList = el('suggestedParamsList');
@@ -387,75 +390,68 @@
   let current = null;
   let selected = null;
   let secondSet = false;
-  let shutterOpen = true;
-  let shutterTimer = null;
-  let markerTrackRaf = null;
   let currentParamIds = [];
+  let sideFilter = 'all';
 
   const toFaNum = n => Number(n).toLocaleString('fa-IR');
   function lookupParamDef(id) {
     return window.PHASE1_DATA?.liveParamsCatalog?.find(p => p.id === id) || null;
   }
 
-  // Smoothly keep SVG leader lines synchronized while the roller-shutter resizes #scanStage
-  function trackMarkersDuringShutter(durationMs = 540) {
-    if (markerTrackRaf) cancelAnimationFrame(markerTrackRaf);
-    const start = performance.now();
-    const tick = (now) => {
-      placeMarkers();
-      if (now - start < durationMs) {
-        markerTrackRaf = requestAnimationFrame(tick);
-      } else {
-        markerTrackRaf = null;
+  function applySideFilter(filter, replaySlats = false) {
+    sideFilter = filter;
+    if (sideFilterPills) {
+      sideFilterPills.querySelectorAll('.side-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    }
+    if (accGroupParams) {
+      const showP = filter === 'all' || filter === 'params';
+      accGroupParams.hidden = !showP;
+      if (showP) {
+        accGroupParams.classList.add('open');
+        accGroupParams.querySelector('.side-acc-toggle')?.setAttribute('aria-expanded', 'true');
       }
-    };
-    markerTrackRaf = requestAnimationFrame(tick);
+    }
+    if (accGroupActuators) {
+      const showA = filter === 'all' || filter === 'actuators';
+      accGroupActuators.hidden = !showA;
+      if (showA) {
+        accGroupActuators.classList.add('open');
+        accGroupActuators.querySelector('.side-acc-toggle')?.setAttribute('aria-expanded', 'true');
+      }
+    }
+    if (replaySlats && partSidePanel) {
+      partSidePanel.classList.remove('entering');
+      void partSidePanel.offsetWidth;
+      partSidePanel.classList.add('entering');
+    }
   }
 
-  function setShutterState(open, immediate = false) {
-    if (!shutterBody || !toggleShutterBtn) return;
-    if (shutterTimer) {
-      clearTimeout(shutterTimer);
-      shutterTimer = null;
-    }
-    if (immediate) {
-      shutterBody.classList.toggle('open', open);
-      toggleShutterBtn.setAttribute('aria-expanded', String(open));
-      vehicle?.classList.toggle('shutter-open', open);
-      trackMarkersDuringShutter(120);
-      return;
-    }
-    shutterBody.classList.toggle('open', open);
-    toggleShutterBtn.setAttribute('aria-expanded', String(open));
-    vehicle?.classList.toggle('shutter-open', open);
-    trackMarkersDuringShutter(560);
-  }
-
-  function renderShutterRecommendations(target, delayMs = 150) {
-    if (!shutterBody || !suggestedParamsList || !suggestedActuatorsList || !target) return;
-    const paramIds = target.params || current?.params || [];
-    const actuators = target.actuators || current?.actuators || [];
-    const contextName = target.label || current?.label || '';
+  function openSideRecommendations(item) {
+    if (!partSidePanel || !suggestedParamsList || !suggestedActuatorsList || !item) return;
+    const paramIds = item.params || current?.params || [];
+    const actuators = item.actuators || current?.actuators || [];
+    const contextName = item.label || current?.label || '';
     currentParamIds = [...paramIds];
 
-    if (shutterCountPill) {
-      shutterCountPill.innerHTML = `<span class="sc-p">${toFaNum(paramIds.length)} پارامتر</span><span class="sc-sep" aria-hidden="true"></span><span class="sc-a">${toFaNum(actuators.length)} عملگر</span>`;
-    }
+    if (sidePanelTitle) sidePanelTitle.textContent = contextName;
     if (paramCountEl) paramCountEl.textContent = toFaNum(paramIds.length);
     if (actCountEl) actCountEl.textContent = toFaNum(actuators.length);
-    if (runAllParamsBtn) {
-      runAllParamsBtn.hidden = paramIds.length < 2;
-    }
+    if (runAllParamsBtn) runAllParamsBtn.hidden = paramIds.length < 2;
 
-    // Build Parameter Slats
+    // Build Parameter Slats (cascading stagger index 0..N-1)
     suggestedParamsList.replaceChildren();
-    paramIds.forEach((pid, idx) => {
+    let slatIdx = 0;
+    paramIds.forEach(pid => {
       const def = lookupParamDef(pid);
       if (!def) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'shutter-slat is-param';
-      btn.style.setProperty('--slat-i', idx);
+      btn.style.setProperty('--slat-i', slatIdx++);
       btn.style.setProperty('--p-color', def.color || '#2563eb');
       const sampleVal = `${def.base.toFixed(def.decimals)} ${def.unit}`;
       const rangeVal = `${def.normMin}–${def.normMax} ${def.unit}`;
@@ -474,19 +470,19 @@
       `;
       btn.addEventListener('click', () => {
         btn.classList.add('triggered');
-        setTimeout(() => btn.classList.remove('triggered'), 700);
+        setTimeout(() => btn.classList.remove('triggered'), 750);
         window.NelinCheckupBridge?.openParams([def.id], `نمایش زنده ${def.nameFa} (${contextName})`);
       });
       suggestedParamsList.append(btn);
     });
 
-    // Build Actuator Test Slats
+    // Build Actuator Test Slats (continues the cascading venetian-blind stagger seamlessly!)
     suggestedActuatorsList.replaceChildren();
-    actuators.forEach((act, idx) => {
+    actuators.forEach(act => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'shutter-slat is-actuator';
-      btn.style.setProperty('--slat-i', idx);
+      btn.style.setProperty('--slat-i', slatIdx++);
       btn.innerHTML = `
         <span class="slat-main">
           <span class="slat-act-icon" aria-hidden="true">
@@ -509,42 +505,40 @@
       suggestedActuatorsList.append(btn);
     });
 
-    // Replay smooth roller-shutter unfurl animation!
-    if (shutterTimer) {
-      clearTimeout(shutterTimer);
-      shutterTimer = null;
-    }
-    if (shutterOpen) {
-      const alreadyOpen = shutterBody.classList.contains('open');
-      if (alreadyOpen) {
-        // Keep stage height rock-steady while replaying the full top-to-bottom shutter curtain & slat cascade!
-        shutterBody.classList.remove('shutter-cascade');
-        void shutterBody.offsetWidth;
-        shutterBody.classList.add('shutter-cascade');
-      } else {
-        shutterBody.classList.remove('open', 'shutter-cascade');
-        vehicle?.classList.remove('shutter-open');
-        toggleShutterBtn?.setAttribute('aria-expanded', 'false');
-        void shutterBody.offsetWidth;
-        shutterTimer = setTimeout(() => {
-          shutterTimer = null;
-          if (!current) return;
-          setShutterState(true, false);
-        }, delayMs);
-      }
-    } else {
-      setShutterState(false, true);
-    }
+    applySideFilter('all', false);
+    if (sidePanelScroll) sidePanelScroll.scrollTop = 0;
+    partSidePanel.setAttribute('aria-hidden', 'false');
+    partSidePanel.classList.remove('entering');
+    void partSidePanel.offsetWidth;
+    partSidePanel.classList.add('entering');
   }
 
-  toggleShutterBtn?.addEventListener('click', () => {
-    shutterOpen = !shutterOpen;
-    setShutterState(shutterOpen, false);
+  function closeSideRecommendations() {
+    if (!partSidePanel) return;
+    partSidePanel.setAttribute('aria-hidden', 'true');
+    partSidePanel.classList.remove('entering');
+  }
+
+  // Filter tabs inside side panel
+  sideFilterPills?.querySelectorAll('.side-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applySideFilter(btn.dataset.filter || 'all', true);
+    });
+  });
+
+  // Independent roller-shutter accordion toggle for each group inside the side panel
+  partSidePanel?.querySelectorAll('.side-acc-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const group = btn.closest('.side-acc-group');
+      if (!group) return;
+      const isOpen = group.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(isOpen));
+    });
   });
 
   runAllParamsBtn?.addEventListener('click', () => {
     if (!currentParamIds.length) return;
-    const targetName = selected?.label || current?.label || 'بخش انتخاب‌شده';
+    const targetName = selected?.label || current?.label || 'قطعه انتخاب‌شده';
     window.NelinCheckupBridge?.openParams(currentParamIds, `پایش همزمان پارامترهای پیشنهادی ${targetName}`);
   });
 
@@ -669,14 +663,14 @@
       }
       el('scanTitle').innerHTML = `${item.label} <span class="scan-zoom-badge">نمای جزئیات</span>`;
       setBackLabel(current.label);
-      renderShutterRecommendations(item, 60);
+      openSideRecommendations(item);
     } else {
       macro?.classList.remove('swapping');
+      closeSideRecommendations();
       if (wasZoomed) vehicle.classList.add('part-zoom-out');
       vehicle.classList.remove('part-zoom');
       el('scanTitle').textContent = current.title;
       setBackLabel('نمای خودرو');
-      renderShutterRecommendations(current, wasZoomed ? 60 : 90);
       requestAnimationFrame(placeMarkers);
     }
   }
@@ -709,14 +703,10 @@
     if (!current) return;
     const source = current;
     current = selected = null;
-    if (shutterTimer) {
-      clearTimeout(shutterTimer);
-      shutterTimer = null;
-    }
-    setShutterState(false, true);
+    closeSideRecommendations();
     macro?.classList.remove('swapping');
     vehicle.classList.toggle('zoom-out', returnFocus);
-    vehicle.classList.remove('detail', 'part-zoom', 'part-zoom-out', 'shutter-open');
+    vehicle.classList.remove('detail', 'part-zoom', 'part-zoom-out');
     el('scanTitle').textContent = homeTitle;
     setBackLabel('نمای خودرو');
     back.hidden = el('inspection').hidden = true;
